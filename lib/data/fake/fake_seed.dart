@@ -7,9 +7,11 @@ import '../models/health_document.dart';
 import '../models/health_record.dart';
 import '../models/match_request.dart';
 import '../models/pet.dart';
+import '../models/pet_photo.dart';
 import '../models/review.dart';
 import '../models/spam_sender.dart';
 import '../models/species.dart';
+import 'fake_photos.dart';
 import 'fake_store.dart';
 
 /// Password of every fake account.
@@ -58,6 +60,14 @@ FakeStore seedFakeStore({DateTime? now}) {
       location: LatLng(38.3554, 38.3335),
       species: [Species.cat, Species.dog],
       capabilities: ['echocardiography', 'ultrasound', 'xray'],
+      address: 'Kışla Cad. No: 12, Battalgazi / Malatya',
+      phone: '0422 000 00 01',
+      workingHours: [
+        'Pazartesi–Cuma: 09:00–19:00',
+        'Cumartesi: 10:00–16:00',
+        'Pazar: Kapalı',
+      ],
+      googleRating: 4.7,
     ),
     const Clinic(
       id: 'clinic2',
@@ -65,6 +75,10 @@ FakeStore seedFakeStore({DateTime? now}) {
       location: LatLng(38.3401, 38.2853),
       species: [Species.cat, Species.dog],
       capabilities: ['xray', 'surgery', 'emergency_24h', 'eye_exam'],
+      address: 'Fırat Mah. Turgut Özal Bulvarı No: 48, Yeşilyurt / Malatya',
+      phone: '0422 000 00 02',
+      workingHours: ['Her gün: 7/24 açık'],
+      googleRating: 4.3,
     ),
     const Clinic(
       id: 'clinic3',
@@ -72,6 +86,10 @@ FakeStore seedFakeStore({DateTime? now}) {
       location: LatLng(38.3682, 38.3101),
       species: [Species.cat],
       capabilities: ['ultrasound'],
+      address: 'Çarmuzu Mah. Patiler Sok. No: 5, Battalgazi / Malatya',
+      phone: '0422 000 00 03',
+      workingHours: ['Pazartesi–Cumartesi: 09:30–18:30', 'Pazar: Kapalı'],
+      googleRating: 4.9,
     ),
     const Clinic(
       id: 'clinic4',
@@ -79,6 +97,13 @@ FakeStore seedFakeStore({DateTime? now}) {
       location: LatLng(38.3297, 38.3418),
       species: [Species.cat, Species.dog],
       capabilities: ['exotic', 'xray'],
+      address: 'Beydağı Cad. No: 77, Yeşilyurt / Malatya',
+      phone: '0422 000 00 04',
+      workingHours: [
+        'Pazartesi–Cuma: 10:00–20:00',
+        'Cumartesi–Pazar: 11:00–17:00',
+      ],
+      googleRating: 4.1,
     ),
   ]) {
     s.clinics[c.id] = c;
@@ -129,6 +154,19 @@ FakeStore seedFakeStore({DateTime? now}) {
       chipNo: '900000000000001',
       active: true,
     ),
+    // Not in the demo scenario: a second pet so owner1's list has two.
+    Pet(
+      id: 'pet4',
+      ownerId: 'owner1',
+      name: 'Zeytin',
+      species: Species.cat,
+      breed: 'mixed',
+      sex: Sex.male,
+      birthDate: DateTime(t.year - 1, 5, 20),
+      neutered: true,
+      chipNo: '900000000000004',
+      active: true,
+    ),
     Pet(
       id: 'pet2',
       ownerId: 'owner2',
@@ -156,6 +194,8 @@ FakeStore seedFakeStore({DateTime? now}) {
   ]) {
     s.pets[p.id] = p;
   }
+  s.petPhotos['pet1'] = const PetPhoto(petId: 'pet1', imageBase64: pamukPhotoBase64);
+  s.petPhotos['pet4'] = const PetPhoto(petId: 'pet4', imageBase64: zeytinPhotoBase64);
 
   void record(HealthRecord r) {
     s.healthRecords[r.id] = r;

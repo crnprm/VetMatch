@@ -9,6 +9,7 @@ import 'package:vetmatch/data/models/health_document.dart';
 import 'package:vetmatch/data/models/health_record.dart';
 import 'package:vetmatch/data/models/match_request.dart';
 import 'package:vetmatch/data/models/pet.dart';
+import 'package:vetmatch/data/models/pet_photo.dart';
 import 'package:vetmatch/data/models/request_stats.dart';
 import 'package:vetmatch/data/models/review.dart';
 import 'package:vetmatch/data/models/spam_sender.dart';
@@ -49,6 +50,10 @@ void main() {
       location: const LatLng(38.355, 38.309),
       species: [Species.cat, Species.dog],
       capabilities: ['echocardiography'],
+      address: 'İnönü Cad. No: 1, Battalgazi / Malatya',
+      phone: '0422 000 00 01',
+      workingHours: ['Pazartesi–Cuma: 09:00–19:00', 'Pazar: Kapalı'],
+      googleRating: 4.6,
     );
     final back = Clinic.fromMap('c1', c.toMap());
     expect(back.toMap(), c.toMap());
@@ -99,6 +104,13 @@ void main() {
   test('HealthDocument round trip', () {
     const d = HealthDocument(recordId: 'h1', ownerId: 'u1', vetId: 'v1', imageBase64: 'aGVsbG8=');
     expect(HealthDocument.fromMap('h1', d.toMap()).toMap(), d.toMap());
+  });
+
+  test('PetPhoto round trip', () {
+    const p = PetPhoto(petId: 'p1', imageBase64: 'aGVsbG8=');
+    final back = PetPhoto.fromMap('p1', p.toMap());
+    expect(back.toMap(), p.toMap());
+    expect(back.petId, 'p1');
   });
 
   test('BreedRule round trip', () {

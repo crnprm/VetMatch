@@ -8,6 +8,7 @@ import '../models/health_document.dart';
 import '../models/health_record.dart';
 import '../models/match_request.dart';
 import '../models/pet.dart';
+import '../models/pet_photo.dart';
 import '../models/review.dart';
 import '../models/spam_sender.dart';
 import '../models/transfer_request.dart';
@@ -27,6 +28,7 @@ class FakeStore {
   /// clinicId -> authorId -> review
   final reviews = <String, Map<String, Review>>{};
   final pets = <String, Pet>{};
+  final petPhotos = <String, PetPhoto>{};
   final healthRecords = <String, HealthRecord>{};
   final healthDocuments = <String, HealthDocument>{};
   final breedRules = <String, BreedRule>{};
@@ -39,7 +41,8 @@ class FakeStore {
   final _changes = StreamController<void>.broadcast();
   int _idCounter = 0;
 
-  String newId(String prefix) => '$prefix${++_idCounter}';
+  /// The dash keeps generated ids apart from seed ids such as `pet1`.
+  String newId(String prefix) => '$prefix-${++_idCounter}';
 
   /// Call after every write so open streams emit again.
   void notify() => _changes.add(null);

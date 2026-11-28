@@ -1,4 +1,5 @@
 import '../models/pet.dart';
+import '../models/pet_photo.dart';
 import '../repositories/pet_repository.dart';
 import 'fake_store.dart';
 
@@ -13,6 +14,16 @@ class FakePetRepository implements PetRepository {
 
   @override
   Future<Pet?> getPet(String petId) async => _s.pets[petId];
+
+  @override
+  Stream<PetPhoto?> watchPetPhoto(String petId) =>
+      _s.watch(() => _s.petPhotos[petId]);
+
+  @override
+  Future<void> setPetPhoto(String petId, String imageBase64) async {
+    _s.petPhotos[petId] = PetPhoto(petId: petId, imageBase64: imageBase64);
+    _s.notify();
+  }
 
   @override
   Stream<List<Pet>> watchActivePetsOfBreed(String breed) => _s.watch(() => [

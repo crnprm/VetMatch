@@ -24,9 +24,10 @@ Bu dosya, proje raporundaki (README) kararların koda dökülme sırasını tan�
 | `users/{uid}/private/contact` | `phone` | Sahibi okur; başkası sadece ikisi arasında bir `contactShares` belgesi varsa okur |
 | `users/{uid}/private/blocks` | `userIds[]` | Sadece sahibi okur/yazar. Kurallar `get()` ile okuyup engellenen kişinin istek oluşturmasını reddeder |
 | `contactShares/{uidA}_{uidB}` | `userIds[]`, `matchRequestId`, `createdAt` | ID: iki uid alfabetik sırayla. İstek kabul edilirken aynı batch'te oluşturulur (kural `getAfter` ile isteğin `accepted` olduğunu doğrular); engellemede silinir. Kullanıcı çifti başına tek belge |
-| `clinics/{clinicId}` | `name`, `location` (GeoPoint), `species[]`, `capabilities[]` | Sadece seed script yazar |
+| `clinics/{clinicId}` | `name`, `location` (GeoPoint), `species[]`, `capabilities[]`, `address`, `phone`, `workingHours[]`, `googleRating` | Sadece seed script yazar. `workingHours`: ekranda gösterilen satırlar (ör. `Pazartesi–Cuma: 09:00–19:00`). `googleRating`: kurgusal demo puanı (0–5), Google'dan çekilmez, uygulama içi yorumlardan bağımsızdır |
 | `clinics/{clinicId}/reviews/{uid}` | `rating`, `comment`, `authorName`, `createdAt` | Belge ID'si = yazarın uid'si → kullanıcı başına tek yorum |
 | `pets/{petId}` | `ownerId`, `name`, `species`, `breed`, `sex`, `birthDate`, `neutered`, `chipNo`, `active` | Silinmez, `active: false` yapılır |
+| `petPhotos/{petId}` | `imageBase64` | Hayvanın fotoğrafı (sıkıştırılmış JPEG, ADR-001'deki yöntemle). `pets` belgesinden ayrı, aday listeleri küçük kalsın diye. Oturum açmış herkes okur; sadece `pets/{petId}.ownerId` yazar (kural `get()` ile kontrol eder). Sahiplik bu belgede tutulmadığı için devirde güncellenmesi gerekmez |
 | `healthRecords/{recordId}` | `petId`, `ownerId`, `testType`, `vetId`, `clinicId`, `status`, `rejectionReason?`, `approvedAt?`, `validUntil?`, `createdAt` | Oturum açmış herkes okuyabilir (uygunluk hesabı için); hassas veri içermez |
 | `healthDocuments/{recordId}` | `ownerId`, `vetId`, `imageBase64` | Sadece `ownerId` ve `vetId` okuyabilir; oluşturulduktan sonra değişmez |
 | `breedRules/{breedId}` | `species`, `breed`, `requiredTests[]` (`testType`, `validityMonths`), `minAgeMonths`, `maxAgeMonths` | Sadece seed script yazar |

@@ -3,18 +3,26 @@ import 'package:material_ui/material_ui.dart';
 
 import 'core/emulator.dart';
 import 'core/fake_mode.dart';
+import 'core/router.dart';
 import 'core/smoke_test.dart';
 import 'providers/repository_providers.dart';
 
-class VetMatchApp extends StatelessWidget {
+final _routerProvider = Provider(
+  (ref) => buildRouter(
+    ref,
+    placeholderHome: useFake ? null : (_) => const _PlaceholderHome(),
+  ),
+);
+
+class VetMatchApp extends ConsumerWidget {
   const VetMatchApp({super.key});
 
   @override
-  Widget build(BuildContext context) {
-    return MaterialApp(
+  Widget build(BuildContext context, WidgetRef ref) {
+    return MaterialApp.router(
       title: 'VetMatch',
       theme: ThemeData(colorScheme: .fromSeed(seedColor: Colors.teal)),
-      home: const _PlaceholderHome(),
+      routerConfig: ref.watch(_routerProvider),
     );
   }
 }

@@ -1,10 +1,17 @@
 import '../models/pet.dart';
+import '../models/pet_photo.dart';
 
 abstract interface class PetRepository {
   /// Active and inactive pets of [ownerId].
   Stream<List<Pet>> watchPetsOfOwner(String ownerId);
 
   Future<Pet?> getPet(String petId);
+
+  /// `petPhotos/{petId}`, or null when the pet has no photo.
+  Stream<PetPhoto?> watchPetPhoto(String petId);
+
+  /// Creates or replaces `petPhotos/{petId}`.
+  Future<void> setPetPhoto(String petId, String imageBase64);
 
   /// Active pets of a breed; candidate filtering happens on the phone.
   Stream<List<Pet>> watchActivePetsOfBreed(String breed);

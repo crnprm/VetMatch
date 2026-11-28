@@ -4,9 +4,12 @@ import 'package:material_ui/material_ui.dart';
 
 import '../features/auth/login_screen.dart';
 import '../features/clinics/clinic_detail_screen.dart';
-import '../features/common/coming_soon_screen.dart';
 import '../features/health/health_upload_screen.dart';
 import '../features/home/home_screen.dart';
+import '../features/matching/match_pet_screen.dart';
+import '../features/matching/match_profile_screen.dart';
+import '../features/matching/match_requests_screen.dart';
+import '../features/matching/match_screen.dart';
 import '../features/pets/my_pets_screen.dart';
 import '../features/pets/pet_detail_screen.dart';
 import '../features/pets/pet_form_screen.dart';
@@ -27,6 +30,11 @@ String editPetPath(String petId) => '$petsPath/$petId/duzenle';
 const addPetPath = '$petsPath/ekle';
 String uploadHealthPath(String petId) => '$petsPath/$petId/belge-yukle';
 String transferPath(String petId) => '$petsPath/$petId/devret';
+String matchPetPath(String myPetId) => '$matchPath/$myPetId';
+String incomingPath(String myPetId) => '$matchPath/$myPetId/gelen';
+String outgoingPath(String myPetId) => '$matchPath/$myPetId/gonderilen';
+String matchProfilePath(String myPetId, String otherPetId) =>
+    '$matchPath/$myPetId/hayvan/$otherPetId';
 
 /// Sends signed-out users to the login screen and signed-in users away from it.
 ///
@@ -103,10 +111,37 @@ GoRouter buildRouter(Ref ref, {WidgetBuilder? placeholderHome}) {
           ),
           GoRoute(
             path: matchPath,
-            builder: (_, _) => const ComingSoonScreen(
-              title: 'Eşleşme',
-              icon: Icons.favorite_outline,
-            ),
+            builder: (_, _) => const MatchScreen(),
+            routes: [
+              GoRoute(
+                path: ':petId',
+                builder: (_, state) =>
+                    MatchPetScreen(petId: state.pathParameters['petId']!),
+                routes: [
+                  GoRoute(
+                    path: 'gelen',
+                    builder: (_, state) => MatchRequestsScreen(
+                      petId: state.pathParameters['petId']!,
+                      incoming: true,
+                    ),
+                  ),
+                  GoRoute(
+                    path: 'gonderilen',
+                    builder: (_, state) => MatchRequestsScreen(
+                      petId: state.pathParameters['petId']!,
+                      incoming: false,
+                    ),
+                  ),
+                  GoRoute(
+                    path: 'hayvan/:otherId',
+                    builder: (_, state) => MatchProfileScreen(
+                      myPetId: state.pathParameters['petId']!,
+                      otherPetId: state.pathParameters['otherId']!,
+                    ),
+                  ),
+                ],
+              ),
+            ],
           ),
           GoRoute(path: profilePath, builder: (_, _) => const ProfileScreen()),
         ],

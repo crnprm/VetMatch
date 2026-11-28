@@ -12,10 +12,10 @@ import '../../providers/repository_providers.dart';
 import '../../providers/session_providers.dart';
 import '../../providers/transfer_providers.dart';
 import '../clinics/clinic_labels.dart';
-import '../common/info_section.dart';
 import 'pet_avatar.dart';
 import 'pet_labels.dart';
 
+/// Big centred photo and name, two quick facts, then grouped sections.
 class PetDetailScreen extends ConsumerWidget {
   const PetDetailScreen({super.key, required this.petId});
 
@@ -32,48 +32,174 @@ class PetDetailScreen extends ConsumerWidget {
       return const Center(child: Text('Hayvan bulunamadı.'));
     }
     final theme = Theme.of(context);
+    const sectionGap = SizedBox(height: 24);
 
     return ListView(
-      padding: const EdgeInsets.all(16),
+      padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),
       children: [
+        Align(
+          alignment: Alignment.centerRight,
+          child: TextButton.icon(
+            onPressed: () => context.go(editPetPath(pet.id)),
+            iconAlignment: IconAlignment.end,
+            icon: const Icon(Icons.edit_outlined, size: 20),
+            label: const Text('Düzenle'),
+          ),
+        ),
+        Center(child: PetAvatar(petId: pet.id, radius: 88)),
+        const SizedBox(height: 16),
+        Text(
+          pet.name,
+          textAlign: .center,
+          style: theme.textTheme.headlineMedium,
+        ),
+        const SizedBox(height: 4),
+        Text(
+          '${speciesLabels[pet.species]} · ${breedLabel(pet.breed)}',
+          textAlign: .center,
+          style: theme.textTheme.bodyLarge
+              ?.copyWith(color: theme.colorScheme.onSurfaceVariant),
+        ),
+        const SizedBox(height: 20),
         Row(
           children: [
-            PetAvatar(petId: pet.id, radius: 40),
-            const SizedBox(width: 16),
             Expanded(
-              child: Column(
-                crossAxisAlignment: .start,
-                children: [
-                  Text(pet.name, style: theme.textTheme.headlineSmall),
-                  const SizedBox(height: 4),
-                  Text(
-                    '${speciesLabels[pet.species]} · ${breedLabel(pet.breed)}',
-                  ),
-                ],
+              child: _Pill(
+                label: 'Yaş',
+                value: formatAge(pet.birthDate, DateTime.now()),
               ),
             ),
-            IconButton.filledTonal(
-              tooltip: 'Düzenle',
-              onPressed: () => context.go(editPetPath(pet.id)),
-              icon: const Icon(Icons.edit_outlined),
-            ),
+            const SizedBox(width: 12),
+            Expanded(child: _Pill(label: 'Cinsiyet', value: sexLabels[pet.sex]!)),
           ],
         ),
-        const SizedBox(height: 16),
-        InfoSection(
-          title: 'Bilgiler',
-          icon: Icons.info_outline,
-          child: _PetInfo(pet: pet),
-        ),
-        InfoSection(
-          title: 'Sağlık belgeleri',
-          icon: Icons.assignment_outlined,
-          child: _HealthRecords(pet: pet),
-        ),
-        InfoSection(
-          title: 'Devir',
-          icon: Icons.swap_horiz,
-          child: _Transfer(pet: pet),
+        sectionGap,
+        const _SectionHeader(title: 'Bilgiler'),
+        _Group(children: [
+          _InfoRow('Doğum tarihi', formatDate(pet.birthDate)),
+          _InfoRow('Kısırlaştırılmış', pet.neutered ? 'Evet' : 'Hayır'),
+          _InfoRow('Çip numarası', pet.chipNo),
+        ]),
+        sectionGap,
+        _HealthRecords(pet: pet),
+        sectionGap,
+        _Transfer(pet: pet),
+      ],
+    );
+  }
+}
+
+/// "Yaş  2 yaş 8 ay" in a rounded box.
+class _Pill extends StatelessWidget {
+  const _Pill({required this.label, required this.value});
+
+  final String label;
+  final String value;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 14),
+      decoration: BoxDecoration(
+        color: theme.colorScheme.surfaceContainerHighest,
+        borderRadius: BorderRadius.circular(16),
+      ),
+      child: Text.rich(
+        TextSpan(children: [
+          TextSpan(
+            text: '$label  ',
+            style: TextStyle(color: theme.colorScheme.primary),
+          ),
+          TextSpan(
+            text: value,
+            style: const TextStyle(fontWeight: FontWeight.w600),
+          ),
+        ]),
+        textAlign: .center,
+        style: theme.textTheme.titleMedium,
+      ),
+    );
+  }
+}
+
+/// Section title on the left, an optional action on the right.
+class _SectionHeader extends StatelessWidget {
+  const _SectionHeader({required this.title, this.action, this.onAction});
+
+  final String title;
+  final String? action;
+  final VoidCallback? onAction;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 8),
+      child: Row(
+        children: [
+          Expanded(child: Text(title, style: theme.textTheme.titleLarge)),
+          if (action != null)
+            TextButton.icon(
+              onPressed: onAction,
+              iconAlignment: IconAlignment.end,
+              icon: const Icon(Icons.add_circle),
+              label: Text(action!),
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Rows in one rounded grey box, split by thin lines.
+class _Group extends StatelessWidget {
+  const _Group({required this.children});
+
+  final List<Widget> children;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+    return Container(
+      decoration: BoxDecoration(
+        color: colors.surfaceContainerHighest,
+        borderRadius: BorderRadius.circular(16),
+      ),
+      child: Column(
+        crossAxisAlignment: .stretch,
+        children: [
+          for (final (i, child) in children.indexed) ...[
+            if (i > 0)
+              Divider(height: 1, indent: 16, endIndent: 16, color: colors.outlineVariant),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+              child: child,
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+class _InfoRow extends StatelessWidget {
+  const _InfoRow(this.label, this.value);
+
+  final String label;
+  final String value;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Row(
+      children: [
+        Expanded(child: Text(label, style: theme.textTheme.bodyLarge)),
+        const SizedBox(width: 12),
+        Text(
+          value,
+          style: theme.textTheme.bodyLarge
+              ?.copyWith(color: theme.colorScheme.onSurfaceVariant),
         ),
       ],
     );
@@ -100,70 +226,36 @@ class _Transfer extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final pending = ref.watch(outgoingTransfersProvider).value?[pet.id];
-    if (pending == null) {
-      return Column(
-        crossAxisAlignment: .stretch,
-        children: [
-          Text('${pet.name} adlı hayvanı başka bir hayvan sahibine devredebilirsin.'),
-          const SizedBox(height: 12),
-          OutlinedButton.icon(
-            onPressed: () => context.go(transferPath(pet.id)),
-            icon: const Icon(Icons.swap_horiz),
-            label: const Text('Devret'),
-          ),
-        ],
-      );
-    }
-    final receiver = ref.watch(userProvider(pending.toOwnerId)).value;
-    return Row(
-      children: [
-        Expanded(
-          child: Text(
-            'Devir isteği gönderildi: ${receiver?.name ?? ''}. Yanıt bekleniyor.',
-            style: TextStyle(color: Colors.orange.shade800),
-          ),
-        ),
-        TextButton(
-          onPressed: () => _cancel(context, ref),
-          child: const Text('İptal et'),
-        ),
-      ],
-    );
-  }
-}
-
-class _PetInfo extends StatelessWidget {
-  const _PetInfo({required this.pet});
-
-  final Pet pet;
-
-  @override
-  Widget build(BuildContext context) {
-    final rows = [
-      ('Tür', speciesLabels[pet.species]!),
-      ('Irk', breedLabel(pet.breed)),
-      ('Cinsiyet', sexLabels[pet.sex]!),
-      ('Yaş', formatAge(pet.birthDate, DateTime.now())),
-      ('Doğum tarihi', formatDate(pet.birthDate)),
-      ('Kısırlaştırılmış', pet.neutered ? 'Evet' : 'Hayır'),
-      ('Çip numarası', pet.chipNo),
-    ];
-    final labelStyle = Theme.of(context).textTheme.bodyMedium?.copyWith(
-          color: Theme.of(context).colorScheme.onSurfaceVariant,
-        );
+    final receiver = pending == null
+        ? null
+        : ref.watch(userProvider(pending.toOwnerId)).value;
     return Column(
+      crossAxisAlignment: .stretch,
       children: [
-        for (final (label, value) in rows)
-          Padding(
-            padding: const EdgeInsets.symmetric(vertical: 4),
-            child: Row(
-              crossAxisAlignment: .start,
+        _SectionHeader(
+          title: 'Devir',
+          action: pending == null ? 'Devret' : null,
+          onAction: () => context.go(transferPath(pet.id)),
+        ),
+        _Group(children: [
+          if (pending == null)
+            Text('${pet.name} adlı hayvanı başka bir hayvan sahibine devredebilirsin.')
+          else
+            Row(
               children: [
-                SizedBox(width: 130, child: Text(label, style: labelStyle)),
-                Expanded(child: Text(value)),
+                Expanded(
+                  child: Text(
+                    'Devir isteği gönderildi: ${receiver?.name ?? ''}. Yanıt bekleniyor.',
+                    style: TextStyle(color: Colors.orange.shade800),
+                  ),
+                ),
+                TextButton(
+                  onPressed: () => _cancel(context, ref),
+                  child: const Text('İptal et'),
+                ),
               ],
             ),
-          ),
+        ]),
       ],
     );
   }
@@ -182,35 +274,33 @@ class _HealthRecords extends ConsumerWidget {
     final rule = ref.watch(breedRulesProvider).value?[pet.breed];
     final needsTests = rule != null && rule.requiredTests.isNotEmpty;
 
-    final records = switch (ref.watch(petRecordsProvider(pet.id))) {
+    final rows = switch (ref.watch(petRecordsProvider(pet.id))) {
       AsyncData(value: final list) when list.isEmpty =>
-        const Text('Henüz sağlık belgesi yok.'),
-      AsyncData(value: final list) => Column(
-          crossAxisAlignment: .start,
-          children: [
-            for (final r in list)
-              _RecordTile(record: r, clinicName: clinicName(r.clinicId)),
-          ],
-        ),
-      AsyncError() => const Text('Sağlık belgeleri yüklenemedi.'),
-      _ => const LinearProgressIndicator(),
+        [const Text('Henüz sağlık belgesi yok.')],
+      AsyncData(value: final list) => [
+          for (final r in list)
+            _RecordTile(record: r, clinicName: clinicName(r.clinicId)),
+        ],
+      AsyncError() => [const Text('Sağlık belgeleri yüklenemedi.')],
+      _ => [const LinearProgressIndicator()],
     };
 
     return Column(
       crossAxisAlignment: .stretch,
       children: [
-        records,
-        const SizedBox(height: 12),
-        if (needsTests)
-          OutlinedButton.icon(
-            onPressed: () => context.go(uploadHealthPath(pet.id)),
-            icon: const Icon(Icons.upload_file_outlined),
-            label: const Text('Belge yükle'),
-          )
-        else
-          Text(
-            'Bu ırk için gerekli test tanımlı değil.',
-            style: Theme.of(context).textTheme.bodySmall,
+        _SectionHeader(
+          title: 'Sağlık belgeleri',
+          action: needsTests ? 'Belge yükle' : null,
+          onAction: () => context.go(uploadHealthPath(pet.id)),
+        ),
+        _Group(children: rows),
+        if (!needsTests)
+          Padding(
+            padding: const EdgeInsets.only(top: 8, left: 4),
+            child: Text(
+              'Bu ırk için gerekli test tanımlı değil.',
+              style: Theme.of(context).textTheme.bodySmall,
+            ),
           ),
       ],
     );
@@ -259,29 +349,26 @@ class _RecordTile extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final theme = Theme.of(context);
     final (status, color) = _status(record, theme.colorScheme);
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 6),
-      child: Row(
-        children: [
-          Expanded(
-            child: Column(
-              crossAxisAlignment: .start,
-              children: [
-                Text(testLabel(record.testType), style: theme.textTheme.titleSmall),
-                if (clinicName.isNotEmpty)
-                  Text(clinicName, style: theme.textTheme.bodySmall),
-                const SizedBox(height: 2),
-                Text(status, style: TextStyle(color: color)),
-              ],
-            ),
+    return Row(
+      children: [
+        Expanded(
+          child: Column(
+            crossAxisAlignment: .start,
+            children: [
+              Text(testLabel(record.testType), style: theme.textTheme.titleSmall),
+              if (clinicName.isNotEmpty)
+                Text(clinicName, style: theme.textTheme.bodySmall),
+              const SizedBox(height: 2),
+              Text(status, style: TextStyle(color: color)),
+            ],
           ),
-          if (record.status == HealthStatus.pending)
-            TextButton(
-              onPressed: () => _withdraw(context, ref),
-              child: const Text('Geri çek'),
-            ),
-        ],
-      ),
+        ),
+        if (record.status == HealthStatus.pending)
+          TextButton(
+            onPressed: () => _withdraw(context, ref),
+            child: const Text('Geri çek'),
+          ),
+      ],
     );
   }
 

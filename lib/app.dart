@@ -21,7 +21,15 @@ class VetMatchApp extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     return MaterialApp.router(
       title: 'VetMatch',
-      theme: ThemeData(colorScheme: .fromSeed(seedColor: Colors.teal)),
+      // Violet (menekşe) as the main colour, Nile green (nil yeşili) behind
+      // secondary buttons and avatars.
+      theme: ThemeData(
+        colorScheme: .fromSeed(
+          seedColor: const Color(0xFF6B4FA0),
+          secondaryContainer: const Color(0xFFC8E3CF),
+          onSecondaryContainer: const Color(0xFF1F3A2A),
+        ),
+      ),
       routerConfig: ref.watch(_routerProvider),
     );
   }

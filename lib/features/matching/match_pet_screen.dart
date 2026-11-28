@@ -1,0 +1,134 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../../core/router.dart';
+import '../../data/models/match_request.dart';
+import '../../providers/match_providers.dart';
+import '../../providers/pet_providers.dart';
+import '../pets/pet_avatar.dart';
+import 'match_widgets.dart';
+
+/// Matching for one of your pets: its request buttons stay on top, the
+/// candidates scroll below.
+class MatchPetScreen extends ConsumerWidget {
+  const MatchPetScreen({super.key, required this.petId});
+
+  final String petId;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final theme = Theme.of(context);
+    final pet = ref.watch(myPetsProvider).value?.where((p) => p.id == petId).firstOrNull;
+    final incoming = ref.watch(incomingRequestsProvider).value ?? const [];
+    final outgoing = ref.watch(outgoingRequestsProvider).value ?? const [];
+    final waitingIn = incoming
+        .where((r) => r.toPetId == petId && r.status == MatchStatus.pending)
+        .length;
+    final waitingOut = outgoing
+        .where((r) => r.fromPetId == petId && r.status == MatchStatus.pending)
+        .length;
+    final candidates = ref.watch(candidatesProvider(petId));
+
+    return Column(
+      crossAxisAlignment: .stretch,
+      children: [
+        Padding(
+          padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
+          child: Row(
+            children: [
+              PetAvatar(petId: petId, radius: 24),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Text(
+                  pet == null ? '' : '${pet.name} için eşleşme',
+                  style: theme.textTheme.titleLarge,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ),
+            ],
+          ),
+        ),
+        Padding(
+          padding: const EdgeInsets.all(16),
+          child: Row(
+            children: [
+              Expanded(
+                child: _RequestsButton(
+                  label: 'Gelen',
+                  icon: Icons.call_received,
+                  count: waitingIn,
+                  onPressed: () => context.go(incomingPath(petId)),
+                ),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: _RequestsButton(
+                  label: 'Gönderilen',
+                  icon: Icons.call_made,
+                  count: waitingOut,
+                  onPressed: () => context.go(outgoingPath(petId)),
+                ),
+              ),
+            ],
+          ),
+        ),
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 16),
+          child: Text('Adaylar', style: theme.textTheme.titleLarge),
+        ),
+        Expanded(
+          child: candidates.isEmpty
+              ? const Center(
+                  child: Padding(
+                    padding: EdgeInsets.all(24),
+                    child: Text('Şu an uygun aday yok.', textAlign: .center),
+                  ),
+                )
+              : ListView(
+                  padding: const EdgeInsets.fromLTRB(12, 8, 12, 16),
+                  children: [
+                    for (final c in candidates)
+                      PetRow(
+                        key: ValueKey(c.id),
+                        petId: c.id,
+                        onTap: () => context.go(matchProfilePath(petId, c.id)),
+                        trailing: const Icon(Icons.chevron_right),
+                      ),
+                  ],
+                ),
+        ),
+      ],
+    );
+  }
+}
+
+/// Tonal button with the number of waiting requests as a badge.
+class _RequestsButton extends StatelessWidget {
+  const _RequestsButton({
+    required this.label,
+    required this.icon,
+    required this.count,
+    required this.onPressed,
+  });
+
+  final String label;
+  final IconData icon;
+  final int count;
+  final VoidCallback onPressed;
+
+  @override
+  Widget build(BuildContext context) {
+    return FilledButton.tonalIcon(
+      onPressed: onPressed,
+      style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(52)),
+      icon: Badge(
+        isLabelVisible: count > 0,
+        label: Text('$count'),
+        child: Icon(icon),
+      ),
+      label: Text(label),
+    );
+  }
+}

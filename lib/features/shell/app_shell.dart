@@ -6,7 +6,8 @@ import '../../core/router.dart';
 import '../../data/models/app_user.dart';
 import '../../providers/session_providers.dart';
 
-/// Frame around every signed-in page: notifications and profile on top,
+/// Frame around every signed-in page: back on the top left, notifications
+/// and profile on the top right,
 /// pets / home / match at the bottom (owners only).
 class AppShell extends ConsumerWidget {
   const AppShell({super.key, required this.child});
@@ -29,20 +30,12 @@ class AppShell extends ConsumerWidget {
   Widget _frame(String location, AppUser? user, bool isOwner) {
     return Scaffold(
       appBar: AppBar(
-        // The back slot is kept empty on home so the bell never moves.
-        leadingWidth: 96,
-        leading: Row(
-          children: [
-            SizedBox(
-              width: 48,
-              child: location == homePath ? null : const _BackButton(),
-            ),
-            const _NotificationsButton(),
-          ],
-        ),
+        automaticallyImplyLeading: false,
+        leading: location == homePath ? null : const _BackButton(),
         title: const Text('VetMatch'),
         centerTitle: true,
         actions: [
+          const _NotificationsButton(),
           Padding(
             padding: const EdgeInsets.only(right: 8),
             child: _ProfileButton(user: user),

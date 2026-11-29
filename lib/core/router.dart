@@ -11,6 +11,7 @@ import '../features/matching/match_pet_screen.dart';
 import '../features/matching/match_profile_screen.dart';
 import '../features/matching/match_requests_screen.dart';
 import '../features/matching/match_screen.dart';
+import '../features/notifications/notifications_screen.dart';
 import '../features/pets/my_pets_screen.dart';
 import '../features/pets/pet_detail_screen.dart';
 import '../features/pets/pet_form_screen.dart';
@@ -47,6 +48,7 @@ String outgoingPath(String myPetId) => '$matchPath/$myPetId/gonderilen';
 String matchProfilePath(String myPetId, String otherPetId) =>
     '$matchPath/$myPetId/hayvan/$otherPetId';
 const clinicEditPath = '$profilePath/klinik';
+const notificationsPath = '/bildirimler';
 String vetRecordsPath(RecordBox box) => '/belgeler/${box.slug}';
 String vetRecordPath(RecordBox box, String recordId) =>
     '/belgeler/${box.slug}/$recordId';
@@ -170,6 +172,7 @@ GoRouter buildRouter(Ref ref, {WidgetBuilder? placeholderHome}) {
               GoRoute(path: 'klinik', builder: (_, _) => const ClinicEditScreen()),
             ],
           ),
+          GoRoute(path: notificationsPath, builder: (_, _) => const NotificationsScreen()),
           // Vet only: the three boxes on the vet's home page.
           GoRoute(
             path: '/belgeler/:box',

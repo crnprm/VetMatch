@@ -21,6 +21,10 @@ class VetMatchApp extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     return MaterialApp.router(
       title: 'VetMatch',
+      // Turkish only: date pickers, dialog buttons and the text menu follow it.
+      locale: const Locale('tr', 'TR'),
+      supportedLocales: const [Locale('tr', 'TR')],
+      localizationsDelegates: GlobalMaterialLocalizations.delegates,
       // Calico colours: ginger for actions and the app bar, peach for
       // avatars and quick facts, beige for grouped rows, cream behind it all,
       // near-black for text.

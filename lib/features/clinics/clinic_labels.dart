@@ -12,6 +12,9 @@ const _capabilityLabels = {
   'exotic': 'Egzotik hayvan muayenesi',
 };
 
+/// Known capability keys in display order (the home page filter chips).
+Iterable<String> get capabilityKeys => _capabilityLabels.keys;
+
 /// Unknown keys are shown as they are rather than hidden.
 String capabilityLabel(String key) => _capabilityLabels[key] ?? key;
 

@@ -10,6 +10,7 @@ import '../../providers/session_providers.dart';
 import '../auth/auth_background.dart';
 import '../auth/vet_match_logo.dart';
 import '../../providers/vet_providers.dart';
+import '../notifications/notification_providers.dart';
 import '../profile/user_avatar.dart';
 import '../vet/record_box.dart';
 
@@ -94,7 +95,8 @@ class _BackButton extends StatelessWidget {
   }
 }
 
-/// For a vet: the number of pending records, opening that list.
+/// For a vet: the number of pending records, opening that list. For an owner:
+/// unseen notifications, opening the notifications page.
 class _NotificationsButton extends ConsumerWidget {
   const _NotificationsButton({required this.isVet});
 
@@ -114,12 +116,15 @@ class _NotificationsButton extends ConsumerWidget {
         ),
       );
     }
-    return PopupMenuButton<void>(
+    final unread = ref.watch(unreadNotificationCountProvider);
+    return IconButton(
       tooltip: 'Bildirimler',
-      icon: const Icon(Icons.notifications_outlined),
-      itemBuilder: (_) => const [
-        PopupMenuItem(enabled: false, child: Text('Henüz bildirimin yok.')),
-      ],
+      onPressed: () => context.push(notificationsPath),
+      icon: Badge(
+        isLabelVisible: unread > 0,
+        label: Text('$unread'),
+        child: const Icon(Icons.notifications_outlined),
+      ),
     );
   }
 }

@@ -17,7 +17,7 @@ Flutter projesi, Firebase bağlantısı ve emülatör ayarları repoda hazır. �
 | Git | Windows'ta [Git for Windows](https://git-scm.com/download/win); Git Bash da onunla gelir. |
 | Flutter (stable) | Dart 3.14 veya üstü. `flutter doctor` ile kontrol et; sadece "Flutter" ve "Android toolchain" satırlarının yeşil olması yeterli. |
 | Android Studio | Android SDK, lisanslar (`flutter doctor --android-licenses`) ve en az bir Android emülatörü (AVD). |
-| Node.js | 20 veya üstü. `firebase-tools` ve ileride `firestore-tests/`, `tools/seed/` için. |
+| Node.js | 20 veya üstü. `firebase-tools`, `firestore-tests/` ve `tools/seed/` için. |
 | Firebase CLI | `npm install -g firebase-tools` |
 | Java (JDK) | 21 veya üstü. Firestore emülatörü Java ile çalışır; `java -version` ile kontrol et. |
 | Tarayıcı | Herhangi biri. Web, sadece günlük arayüz işi için. |
@@ -33,7 +33,7 @@ flutter pub get
 firebase emulators:start --import ./emulator-data
 ```
 
-`emulator-data/` henüz yoksa (Faz 2'deki seed'den önce) `--import ./emulator-data` kısmını çıkar. Emülatörleri başlatmak için Firebase projesine erişim gerekmeyebilir; komut giriş isterse `firebase login` çalıştır (proje sahibi seni Firebase projesine eklemiş olmalı).
+`emulator-data/` demo verisini içerir (hesaplar aşağıdaki tablodakilerle aynı, ayrıca 12 klinik). Emülatör kapanınca uygulamada yapılan değişiklikler silinir, bir sonraki açılışta veri yine temiz gelir. Emülatörleri başlatmak için Firebase projesine erişim gerekmeyebilir; komut giriş isterse `firebase login` çalıştır (proje sahibi seni Firebase projesine eklemiş olmalı).
 
 Ayrı bir terminalde:
 
@@ -64,10 +64,34 @@ Uygulama bellekte tutulan kurgusal veriyle açılır, Firebase'e bağlanmaz; uyg
 | `sahip1@vetmatch.test` | Ayşe (sahip) | Sfenks Pamuk, uygun; gelen bir eşleşme isteği var; spam kutusunda bir kişi var |
 | `sahip2@vetmatch.test` | Mehmet (sahip) | Sfenks Duman, uygun; Pamuk'a istek göndermiş |
 | `sahip3@vetmatch.test` | Zeynep (sahip) | Golden Retriever Altın; göz muayenesi onay bekliyor |
-| `vet1@vetmatch.test` | Dr. Ece Kaya (veteriner) | Kayısı Veteriner Kliniği |
+| `sahip4@vetmatch.test` | Elif (sahip) | British Shorthair Karamel, uygun; muhabbet kuşu Limon; Hollanda Lop Fındık, uygun |
+| `sahip5@vetmatch.test` | Burak (sahip) | British Shorthair Paşa, PKD1 testi onay bekliyor; Golden Retriever Odin, uygun |
+| `sahip6@vetmatch.test` | Selin (sahip) | Hollanda Lop Pofuduk, uygun (Fındık'la eşleşebilir); palyaço balığı Mercan |
+| `vet1@vetmatch.test` | Dr. Ece Kaya (veteriner) | Kayısı Veteriner Kliniği; Paşa'nın PKD1 testi onay bekliyor |
 | `vet2@vetmatch.test` | Dr. Can Demir (veteriner) | Fırat Hayvan Hastanesi; bekleyen bir belgesi var |
+| `vet3@vetmatch.test` | Dr. Deniz Yıldız (veteriner) | Beydağı Egzotik Hayvan Kliniği |
 
 Veri `lib/data/fake/fake_seed.dart` dosyasında.
+
+## Kural testleri ve demo verisi
+
+Güvenlik kuralı testleri emülatörü kendileri açıp kapatır; başka bir terminalde emülatör açıksa önce onu kapat (portlar çakışır):
+
+```sh
+cd firestore-tests
+npm install
+npm test
+```
+
+Demo verisini değiştirdiysen (`tools/seed/seed.js`) yeniden üret. Bu da emülatörü kendisi açar, veriyi yazar ve `emulator-data/` klasörüne aktarır:
+
+```sh
+cd tools/seed
+npm install
+npm run seed
+```
+
+`npm install` her klasörde bir kez yeterli.
 
 ## Windows notları
 
@@ -79,4 +103,4 @@ Veri `lib/data/fake/fake_seed.dart` dosyasında.
 
 ## Kontrol
 
-Kurulum tamamsa `flutter analyze` sorun bulmaz, `flutter test` geçer ve uygulama emülatöre bağlanır: geçici ana ekranda "Emülatöre bağlı" yazar, "Test kullanıcısı oluştur" düğmesiyle oluşturulan kullanıcı `localhost:4000/auth` adresinde görünür.
+Kurulum tamamsa `flutter analyze` sorun bulmaz, `flutter test` ve `firestore-tests` içinde `npm test` geçer. Emülatörler `--import ./emulator-data` ile açıkken `USE_EMULATOR=true` ile çalışan uygulamada `sahip1@vetmatch.test` / `test1234` ile giriş yapılabilir ve ana sayfada klinikler listelenir.

@@ -9,6 +9,7 @@ import 'package:vetmatch/data/models/contact_share.dart';
 import 'package:vetmatch/data/models/health_document.dart';
 import 'package:vetmatch/data/models/health_record.dart';
 import 'package:vetmatch/data/models/match_request.dart';
+import 'package:vetmatch/data/models/notification_state.dart';
 import 'package:vetmatch/data/models/pet.dart';
 import 'package:vetmatch/data/models/pet_photo.dart';
 import 'package:vetmatch/data/models/request_stats.dart';
@@ -184,5 +185,13 @@ void main() {
       createdAt: t1,
     );
     expect(TransferRequest.fromMap('p1', t.toMap()).toMap(), t.toMap());
+  });
+
+  test('NotificationState round trip, and empty when nothing is stored', () {
+    const n = NotificationState(seen: {'a', 'b'}, deleted: {'c'});
+    final back = NotificationState.fromMap(n.toMap());
+    expect(back.seen, n.seen);
+    expect(back.deleted, n.deleted);
+    expect(NotificationState.fromMap({}).seen, isEmpty);
   });
 }

@@ -2,7 +2,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:vetmatch/data/fake/fake_seed.dart';
 import 'package:vetmatch/data/models/match_request.dart';
+import 'package:vetmatch/domain/eligibility.dart';
 import 'package:vetmatch/providers/fake_overrides.dart';
+import 'package:vetmatch/providers/match_providers.dart';
 import 'package:vetmatch/providers/repository_providers.dart';
 
 // Smoke test of the fake wiring that screens will use with USE_FAKE=true.
@@ -44,7 +46,7 @@ void main() {
     final health = c.read(healthRepositoryProvider);
     expect(
       {for (final r in await health.watchRecordsOfVet('vet2').first) r.id},
-      {'record3', 'record4'},
+      {'record3', 'record4', 'record9', 'record10'},
     );
     await health.rejectRecord('record4', reason: 'Rapor okunmuyor');
     final pending = await health.watchPendingRecordsOfVet('vet2').first;
@@ -66,5 +68,38 @@ void main() {
 
     await clinics.setClinicPhoto('clinic2', 'abc');
     expect((await clinics.watchClinicPhoto('clinic2').first)?.imageBase64, 'abc');
+  });
+
+  test('Pamuk sees Duman as a candidate, Zeytin sees nobody', () async {
+    await c.read(authRepositoryProvider).signIn(email: 'sahip1@vetmatch.test', password: fakePassword);
+    c.listen(candidatesProvider('pet1'), (_, _) {});
+    c.listen(candidatesProvider('pet4'), (_, _) {});
+    // Let the streams behind the provider deliver.
+    for (var i = 0; i < 20 && c.read(candidatesProvider('pet1')).isEmpty; i++) {
+      await Future<void>.delayed(Duration.zero);
+    }
+    expect([for (final p in c.read(candidatesProvider('pet1'))) p.id], ['pet2']);
+    expect(c.read(candidatesProvider('pet4')), isEmpty);
+  });
+
+  test('rabbits match; Karamel waits for Paşa, birds and fish never match', () async {
+    await c.read(authRepositoryProvider).signIn(email: 'sahip6@vetmatch.test', password: fakePassword);
+    for (final id in ['pet9', 'pet10']) {
+      c.listen(candidatesProvider(id), (_, _) {});
+      c.listen(myPetProblemsProvider(id), (_, _) {});
+    }
+    for (var i = 0; i < 20 && c.read(candidatesProvider('pet9')).isEmpty; i++) {
+      await Future<void>.delayed(Duration.zero);
+    }
+    expect([for (final p in c.read(candidatesProvider('pet9'))) p.id], ['pet11']);
+    expect(c.read(myPetProblemsProvider('pet10')), [const NoBreedRule()]);
+
+    await c.read(authRepositoryProvider).signIn(email: 'sahip4@vetmatch.test', password: fakePassword);
+    c.listen(candidatesProvider('pet5'), (_, _) {});
+    for (var i = 0; i < 20; i++) {
+      await Future<void>.delayed(Duration.zero);
+    }
+    // Paşa's PKD1 test is still with the vet.
+    expect(c.read(candidatesProvider('pet5')), isEmpty);
   });
 }

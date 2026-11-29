@@ -12,6 +12,7 @@ import '../auth/vet_match_logo.dart';
 import '../../providers/vet_providers.dart';
 import '../notifications/notification_providers.dart';
 import '../profile/user_avatar.dart';
+import 'theme_toggle.dart';
 import '../vet/record_box.dart';
 
 /// Frame around every signed-in page: back on the top left, notifications
@@ -31,11 +32,11 @@ class AppShell extends ConsumerWidget {
     final router = GoRouter.of(context);
     return ListenableBuilder(
       listenable: router.routerDelegate,
-      builder: (context, _) => _frame(router.state.matchedLocation, user, isOwner),
+      builder: (context, _) => _frame(context, router.state.matchedLocation, user, isOwner),
     );
   }
 
-  Widget _frame(String location, AppUser? user, bool isOwner) {
+  Widget _frame(BuildContext context, String location, AppUser? user, bool isOwner) {
     return Scaffold(
       appBar: AppBar(
         automaticallyImplyLeading: false,
@@ -44,6 +45,7 @@ class AppShell extends ConsumerWidget {
         title: Row(
           mainAxisSize: .min,
           children: [
+            const ThemeToggle(),
             // Heavy italic like the login logo.
             const Text(
               'VetMatch',
@@ -57,7 +59,7 @@ class AppShell extends ConsumerWidget {
             const SizedBox(width: 6),
             Transform.rotate(
               angle: 20 * math.pi / 180,
-              child: const HeartPaw(size: 22, color: Colors.white),
+              child: HeartPaw(size: 22, color: Theme.of(context).appBarTheme.foregroundColor!),
             ),
           ],
         ),

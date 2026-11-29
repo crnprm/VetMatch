@@ -1,0 +1,11 @@
+{
+  "name": "vetmatch-seed",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "seed": "firebase emulators:exec --only auth,firestore --export-on-exit=../../emulator-data \"node seed.js\""
+  },
+  "dependencies": {
+    "firebase-admin": "^14.5.1"
+  }
+}

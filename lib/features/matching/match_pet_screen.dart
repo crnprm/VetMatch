@@ -2,12 +2,16 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../core/date_format.dart';
 import '../../core/router.dart';
 import '../../data/models/match_request.dart';
+import '../../data/models/pet.dart';
+import '../../domain/eligibility.dart';
 import '../../providers/match_providers.dart';
 import '../../providers/pet_providers.dart';
 import '../../providers/transfer_providers.dart';
 import '../pets/pet_avatar.dart';
+import '../pets/pet_labels.dart';
 import 'location_filter.dart';
 import 'location_filter_sheet.dart';
 import 'match_widgets.dart';
@@ -35,6 +39,7 @@ class MatchPetScreen extends ConsumerWidget {
     final waitingOut = outgoing
         .where((r) => r.fromPetId == petId && r.status == MatchStatus.pending)
         .length;
+    final problems = ref.watch(myPetProblemsProvider(petId));
     final filter = ref.watch(locationFilterProvider);
     final candidates = [
       for (final c in ref.watch(candidatesProvider(petId)))
@@ -106,7 +111,9 @@ class MatchPetScreen extends ConsumerWidget {
           ),
         ),
         Expanded(
-          child: candidates.isEmpty
+          child: problems != null && problems.isNotEmpty && pet != null
+              ? _NotEligible(pet: pet, problems: problems)
+              : candidates.isEmpty
               ? Center(
                   child: Padding(
                     padding: const EdgeInsets.all(24),
@@ -137,12 +144,78 @@ class MatchPetScreen extends ConsumerWidget {
                       PetRow(
                         key: ValueKey(c.id),
                         petId: c.id,
+                        label: switch (pairStatus(petId, c.id, [
+                          ...incoming,
+                          ...outgoing,
+                        ])) {
+                          PairStatus.iSent => 'İstek gönderdin',
+                          PairStatus.theySent => 'Sana istek gönderdi',
+                          PairStatus.matched => 'Eşleştiniz',
+                          PairStatus.none => null,
+                        },
                         onTap: () => context.go(matchProfilePath(petId, c.id)),
                         trailing: const Icon(Icons.chevron_right),
                       ),
                   ],
                 ),
         ),
+      ],
+    );
+  }
+}
+
+/// Tells the owner why their pet gets no candidates.
+class _NotEligible extends StatelessWidget {
+  const _NotEligible({required this.pet, required this.problems});
+
+  final Pet pet;
+  final List<EligibilityProblem> problems;
+
+  static String _age(int months) =>
+      months % 12 == 0 ? '${months ~/ 12} yaşında' : '$months aylık';
+
+  String _text(EligibilityProblem p) => switch (p) {
+    NoBreedRule() when pet.breed == 'mixed' =>
+      'Melez hayvanlar eşleştirmeye kapalı',
+    NoBreedRule() when noChipSpecies.contains(pet.species) =>
+      '${breedLabel(pet.breed)} eşleştirmeye kapalı',
+    NoBreedRule() => 'Bu ırk için eşleştirme kuralı yok',
+    Neutered() => 'Kısırlaştırılmış',
+    TooYoung(:final minAgeMonths) =>
+      'Eşleşme için en az ${_age(minAgeMonths)} olmalı',
+    TooOld(:final maxAgeMonths) =>
+      'Eşleşme için en fazla ${_age(maxAgeMonths)} olmalı',
+    MissingTest(:final testType) => 'Eksik test: ${testLabel(testType)}',
+    PendingTest(:final testType) =>
+      'Veteriner onayı bekleniyor: ${testLabel(testType)}',
+    ExpiredTest(:final testType, :final validUntil) =>
+      'Süresi dolmuş test: ${testLabel(testType)} (${formatDate(validUntil)})',
+  };
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return ListView(
+      padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
+      children: [
+        Text(
+          '${pet.name} şu an eşleşmeye uygun değil:',
+          style: theme.textTheme.titleSmall,
+        ),
+        const SizedBox(height: 8),
+        for (final p in problems)
+          Padding(
+            padding: const EdgeInsets.only(bottom: 6),
+            child: Row(
+              crossAxisAlignment: .start,
+              children: [
+                const Text('•  '),
+                Expanded(
+                  child: Text(_text(p), style: theme.textTheme.bodyMedium),
+                ),
+              ],
+            ),
+          ),
       ],
     );
   }

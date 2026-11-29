@@ -9,6 +9,8 @@ Bu dosya, proje raporundaki (README) kararların koda dökülme sırasını tan�
 | Dosya depolama | Firebase Storage | Firestore'da base64 görsel (ADR-001) |
 | State management | Belirsiz | Riverpod (kod üretimi yok, elle yazılmış provider'lar) |
 | Köpek ırkı | "Bir köpek ırkı" | Golden Retriever |
+| Türler | Kedi ve köpek | Kedi, köpek, tavşan, kuş (muhabbet kuşu), balık (palyaço balığı) (29 Kasım). Egzotik hayvan sahipleri de veteriner bulabilsin diye. Kuş ve balık sadece veteriner bulma içindir, eşleştirmeye kapalıdır |
+| Irklar | Sfenks ve bir köpek ırkı | Eşleştirme kuralı olanlar: Sfenks, British Shorthair (kedi), Golden Retriever (köpek), Hollanda Lop (tavşan). Melezler kuralsızdır, yani eşleştirmeye kapalıdır (29 Kasım) |
 | Reddedilen istek | Belirsiz | Aynı hayvan çiftine 30 gün tekrar istek gönderilemez; reddeden kişi bu süreyi erken kaldırabilir (belge ID'si `{gönderenPet}_{alanPet}`, yeni istek aynı belgenin üzerine yazılır) |
 | İptal edilen / geri çekilen istek | Belirsiz | Gönderen bekleyen isteğini geri çekebilir. İptal ve geri çekme engel oluşturmaz; aynı çifte istediği an tekrar istek gönderilebilir |
 | İstek spam'i | — | Aynı hayvana 3 dakikada 5 ya da aynı kişinin hayvanlarına 10 dakikada 15 gönderim yapan kişi, alıcının spam kutusuna düşer. Alıcı "spam değil" diyene ya da engelleyene kadar orada kalır. Gönderen bunu görmez. Alıcı, bekleyen istek olmasa da spam kutusundan engelleyebilir |
@@ -24,16 +26,17 @@ Bu dosya, proje raporundaki (README) kararların koda dökülme sırasını tan�
 | `users/{uid}/private/contact` | `phone`, `address?` | Sahibi okur ve yazar; başkası sadece ikisi arasında bir `contactShares` belgesi varsa okur. `address`: isteğe bağlı açık adres, telefonla aynı gizlilikte |
 | `userPhotos/{uid}` | `imageBase64` | Profil fotoğrafı (sıkıştırılmış JPEG, `petPhotos` ile aynı yöntem). Oturum açmış herkes okur; sadece `uid` sahibi yazar |
 | `users/{uid}/private/blocks` | `userIds[]` | Sadece sahibi okur/yazar. Kurallar `get()` ile okuyup engellenen kişinin istek oluşturmasını reddeder |
+| `users/{uid}/private/notifications` | `seen[]`, `deleted[]` | Okunan ve silinen bildirimlerin anahtarları (29 Kasım). Bildirimlerin kendisi saklanmaz, mevcut veriden üretilir. Sadece sahibi okur/yazar |
 | `contactShares/{uidA}_{uidB}` | `userIds[]`, `matchRequestId`, `createdAt` | ID: iki uid alfabetik sırayla. İstek kabul edilirken aynı batch'te oluşturulur (kural `getAfter` ile isteğin `accepted` olduğunu doğrular); engellemede silinir. Kullanıcı çifti başına tek belge |
 | `clinics/{clinicId}` | `name`, `location` (GeoPoint), `species[]`, `capabilities[]`, `address`, `phone`, `workingHours[]`, `googleRating` | Seed script oluşturur. O kliniğe bağlı veteriner (`users/{uid}.clinicId`) sadece `address`, `phone`, `workingHours` alanlarını güncelleyebilir. `workingHours`: ekranda gösterilen satırlar (ör. `Pazartesi–Cuma: 09:00–19:00`). `googleRating`: kurgusal demo puanı (0–5), Google'dan çekilmez, uygulama içi yorumlardan bağımsızdır |
 | `clinicPhotos/{clinicId}` | `imageBase64` | Klinik fotoğrafı (sıkıştırılmış JPEG, `petPhotos` ile aynı yöntem). Oturum açmış herkes okur; sadece o kliniğe bağlı veteriner yazar |
 | `clinics/{clinicId}/reviews/{uid}` | `rating`, `comment`, `authorName`, `createdAt` | Belge ID'si = yazarın uid'si → kullanıcı başına tek yorum |
-| `pets/{petId}` | `ownerId`, `name`, `species`, `breed`, `sex`, `birthDate`, `neutered`, `chipNo`, `active` | Silinmez, `active: false` yapılır |
+| `pets/{petId}` | `ownerId`, `name`, `species`, `breed`, `sex`, `birthDate`, `neutered`, `chipNo`, `active` | Silinmez, `active: false` yapılır. `species`: `cat`, `dog`, `rabbit`, `bird`, `fish`. Kuş ve balıkta çip numarası ve kısırlaştırma sorulmaz (`chipNo` boş, `neutered: false`) |
 | `petPhotos/{petId}` | `imageBase64` | Hayvanın fotoğrafı (sıkıştırılmış JPEG, ADR-001'deki yöntemle). `pets` belgesinden ayrı, aday listeleri küçük kalsın diye. Oturum açmış herkes okur; sadece `pets/{petId}.ownerId` yazar (kural `get()` ile kontrol eder). Sahiplik bu belgede tutulmadığı için devirde güncellenmesi gerekmez |
 | `healthRecords/{recordId}` | `petId`, `ownerId`, `testType`, `vetId`, `clinicId`, `status`, `rejectionReason?`, `approvedAt?`, `validUntil?`, `createdAt` | Oturum açmış herkes okuyabilir (uygunluk hesabı için); hassas veri içermez |
-| `healthDocuments/{recordId}` | `ownerId`, `vetId`, `imageBase64` | Sadece `ownerId` ve `vetId` okuyabilir; oluşturulduktan sonra değişmez |
+| `healthDocuments/{recordId}` | `ownerId`, `vetId`, `imageBase64` | Sadece `ownerId` ve `vetId` okuyabilir. Oluşturulduktan sonra sadece devir kabulünde `ownerId` değişir (kural aynı batch'te devrin `accepted` olduğunu doğrular) |
 | `breedRules/{breedId}` | `species`, `breed`, `requiredTests[]` (`testType`, `validityMonths`), `minAgeMonths`, `maxAgeMonths` | Sadece seed script yazar |
-| `matchRequests/{fromPetId}_{toPetId}` | `fromPetId`, `toPetId`, `fromOwnerId`, `toOwnerId`, `status`, `createdAt`, `rejectedAt?`, `resendAllowed`, `sendCount`, `windowStart` | `resendAllowed`'ı sadece `toOwnerId` `true` yapabilir; yeniden gönderimde `false`'a döner. `sendCount` / `windowStart`: bu hayvan çifti için 3 dakikalık spam penceresi |
+| `matchRequests/{fromPetId}_{toPetId}` | `fromPetId`, `toPetId`, `fromOwnerId`, `toOwnerId`, `status`, `createdAt`, `rejectedAt?`, `resendAllowed`, `sendCount`, `windowStart` | `resendAllowed`'ı sadece `toOwnerId` `true` yapabilir; yeniden gönderimde `false`'a döner. `sendCount` / `windowStart`: bu hayvan çifti için 3 dakikalık spam penceresi. Bekleyen bir devrin alıcısı, devri kabul ederken iptal edebilmek için o hayvanın isteklerini sorgulayabilir |
 | `requestStats/{fromUid}_{toUid}` | `fromUid`, `toUid`, `sendCount`, `windowStart` | Yönlüdür (sıralanmaz). Gönderen kişinin alıcının tüm hayvanlarına yaptığı gönderimler için 10 dakikalık pencere. Her gönderimle aynı batch'te güncellenir; iki taraf da okur, sadece `fromUid` yazar |
 | `users/{uid}/spamSenders/{fromUid}` | `flaggedAt` | Eşik aşıldığında gönderenin batch'i oluşturur. Gönderen yazabilir ama okuyamaz; sadece alıcı okur ve siler ("spam değil") |
 | `transferRequests/{petId}` | `petId`, `fromOwnerId`, `toOwnerId`, `status`, `createdAt` | Hayvan başına tek açık devir isteği |
@@ -93,6 +96,8 @@ Her fazın "bitti sayılır" maddeleri doğrulanabilir olmalı. Biri tutmuyorsa 
 
 ### Faz 2 — Firebase implementasyonları, güvenlik kuralları ve seed (Toprak)
 
+> 29 Kasım: kod tamam (`feature/firebase`). Kural testleri yeşil, seed verisi `emulator-data/`'da. Android emülatöründe elle doğrulama bekliyor. Spam sayacı ve 30 gün kuralı (`lib/domain/match_rules.dart`) Faz 3'ten öne alındı, çünkü kurallar gönderimde bunları istiyor.
+
 1. `lib/data/firebase/`: repository arayüzlerinin Firestore implementasyonları.
 2. `firestore.rules`: tablodaki erişim kuralları.
 3. `firestore-tests/`: `@firebase/rules-unit-testing` ile kural testleri. En az şu durumlar:
@@ -109,11 +114,14 @@ Her fazın "bitti sayılır" maddeleri doğrulanabilir olmalı. Biri tutmuyorsa 
    - Gönderen `spamSenders` belgesini okuyamaz ve silemez; alıcı okuyup silebilir.
    - Engellenen kullanıcı engelleyene istek gönderemez; başka bir kullanıcı `private/blocks` belgesini okuyamaz.
 4. `tools/seed/`: Admin SDK ile emülatöre demo verisi yazan Node script'i. İçerik: Malatya koordinatlarında ~12 kurgusal klinik, 2 veteriner hesabı, 3 hayvan sahibi, sfenks ve Golden Retriever kuralları, demo senaryosunu oynatacak hayvanlar.
+   > 29 Kasım: yeni türleri ve ırkları denemek için 3 sahip (sahip4–6) ve egzotik kliniğe bağlı bir veteriner (vet3) eklendi; British Shorthair, Hollanda Lop kuralları da seed'de. Hesaplar `docs/KURULUM.md`'de.
 5. Seed sonrası `firebase emulators:export ./emulator-data` ile veriyi dışa aktar ve commit'le. Ceren `firebase emulators:start --import ./emulator-data` ile aynı veriyle çalışır.
 
 **Bitti sayılır:** `cd firestore-tests && npm test` yeşil; seed verisi Emulator UI'da görünüyor; Firebase implementasyonu ile uygulama emülatöre bağlanıp klinik listesini okuyabiliyor.
 
 ### Faz 3 — İş mantığı (Toprak)
+
+> 29 Kasım: uygunluk (`lib/domain/eligibility.dart`) yazıldı ve aday listesine bağlandı. Kendi hayvanı uygun değilse aday listesi boş kalır. Aday satırında istek durumu etiketi var ("İstek gönderdin", "Sana istek gönderdi", "Eşleştiniz"). Devir akışı ve kural testi Faz 2'de yazıldı.
 
 1. `lib/domain/eligibility.dart`: uygunluk hesabı, saf Dart (Firebase'e bağımlı değil).
 2. Durum geçişleri: belge geri çekme, onay/red, eşleşme isteği kabul (`contactShares` ile tek batch)/red/geri çekme/yeniden gönderim (30 gün ve `resendAllowed` kontrolü), spam sayacı ve pencere hesabı (`lib/domain/` altında saf Dart, birim testli), hayvanı pasif yapınca bekleyen isteklerin iptali (tek batch), engelleme ve engel kaldırma (tek batch).
@@ -168,4 +176,8 @@ B tarafı daha büyük; A tarafını alan kişi kabuğu ve giriş ekranlarını 
 
 - [x] Devirde alıcı nasıl bulunacak? Karar (27 Kasım): profilde gösterilen kısa paylaşım kodu (`users/{uid}.shareCode`). E-postayla arama, e-postaları diğer kullanıcılara açacağı için seçilmedi.
 - [ ] Sfenks (HCM taraması) ve Golden Retriever (kalça/dirsek skorlaması, göz muayenesi) testlerinin geçerlilik süreleri ve yaş sınırları kaynağından doğrulanacak. Seed'e girene kadar demo değeri olarak işaretli kalır.
+- [ ] British Shorthair ve Hollanda Lop kuralları da demo değeri (29 Kasım). Testlerin seçimi kaynaklı, süreler ve yaşlar değil:
+  - British Shorthair: HCM için genetik test yok, tanı ekokardiyografiyle konur; Avrupa'daki tarama programları yıllık (UFAW, Langford). PKD1 için DNA testi var ve ırk için geçerli (UC Davis VGL); DNA testi bir kez yapılır, seed'de 240 ay geçerli yazıldı. Yaş sınırları sfenksle aynı alındı (12–84 ay).
+  - Hollanda Lop: tavşanlar için kedi/köpekteki gibi resmi bir tarama programı yok. Cüce ırklarda kesici diş kapanış bozukluğu (malocclusion) kalıtsal olabiliyor; üreme öncesi veteriner diş muayenesi öneriliyor (RSPCA, BSAVA). Dişi tavşanlar genelde 5–6 aylıkken üretilmeye başlanıyor (Utah State Üniversitesi). Seed: diş muayenesi 12 ay geçerli, yaş 6–36 ay.
+- [ ] Kuş, balık ve melezler sağlık belgesi yükleyemiyor: belge yükleme ırk kuralındaki testlere bağlı, kuralı olmayan ırkta "Bu ırk için gerekli test tanımlı değil." yazıyor. Kural eklemek onları eşleştirmeye de açar. Gerekirse eşleştirmeden bağımsız bir "genel sağlık kontrolü" belgesi düşünülecek (29 Kasım).
 - [ ] Demo Firebase emülatöründe mi, gerçek projede mi? Öneri: emülatör. İnternet ve kota riski yok, her sunumda temiz veri, servis hesabı anahtarı hiç gerekmez. Gerçek projeye geçilirse composite index'ler (`firestore.indexes.json`) eklenmeli; emülatör index eksikliğini hata olarak göstermez.

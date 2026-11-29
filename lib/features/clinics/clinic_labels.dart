@@ -1,6 +1,12 @@
 import '../../data/models/species.dart';
 
-const speciesLabels = {Species.cat: 'Kedi', Species.dog: 'Köpek'};
+const speciesLabels = {
+  Species.cat: 'Kedi',
+  Species.dog: 'Köpek',
+  Species.rabbit: 'Tavşan',
+  Species.bird: 'Kuş',
+  Species.fish: 'Balık',
+};
 
 const _capabilityLabels = {
   'echocardiography': 'Ekokardiyografi',

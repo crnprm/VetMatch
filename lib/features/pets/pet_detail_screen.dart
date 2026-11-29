@@ -78,8 +78,9 @@ class PetDetailScreen extends ConsumerWidget {
         const SectionHeader(title: 'Bilgiler'),
         InfoGroup(children: [
           InfoRow('Doğum tarihi', formatDate(pet.birthDate)),
-          InfoRow('Kısırlaştırılmış', pet.neutered ? 'Evet' : 'Hayır'),
-          InfoRow('Çip numarası', pet.chipNo),
+          if (!noChipSpecies.contains(pet.species))
+            InfoRow('Kısırlaştırılmış', pet.neutered ? 'Evet' : 'Hayır'),
+          if (pet.chipNo.isNotEmpty) InfoRow('Çip numarası', pet.chipNo),
         ]),
         sectionGap,
         _HealthRecords(pet: pet),

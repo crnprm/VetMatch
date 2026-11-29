@@ -1,6 +1,7 @@
 import '../models/app_user.dart';
 import '../models/contact.dart';
 import '../models/contact_share.dart';
+import '../models/notification_state.dart';
 import '../models/user_photo.dart';
 import '../repositories/user_repository.dart';
 import 'fake_store.dart';
@@ -77,6 +78,26 @@ class FakeUserRepository implements UserRepository {
   @override
   Future<void> setUserPhoto(String uid, String imageBase64) async {
     _s.userPhotos[uid] = UserPhoto(uid: uid, imageBase64: imageBase64);
+    _s.notify();
+  }
+
+  @override
+  Stream<NotificationState> watchNotificationState(String uid) =>
+      _s.watch(() => _s.notificationStates[uid] ?? const NotificationState());
+
+  @override
+  Future<void> markNotificationsSeen(String uid, Iterable<String> keys) async {
+    final old = _s.notificationStates[uid] ?? const NotificationState();
+    _s.notificationStates[uid] =
+        NotificationState(seen: {...old.seen, ...keys}, deleted: old.deleted);
+    _s.notify();
+  }
+
+  @override
+  Future<void> deleteNotifications(String uid, Iterable<String> keys) async {
+    final old = _s.notificationStates[uid] ?? const NotificationState();
+    _s.notificationStates[uid] =
+        NotificationState(seen: old.seen, deleted: {...old.deleted, ...keys});
     _s.notify();
   }
 }

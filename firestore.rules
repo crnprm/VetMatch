@@ -1,11 +1,391 @@
 rules_version = '2';
 
-// Placeholder: deny everything until the real rules (and their tests in
-// firestore-tests/) are written in Phase 2.
+// Every change here comes with a test in firestore-tests/ (CLAUDE.md).
+// Times written by the app use FieldValue.serverTimestamp(), so they equal
+// request.time when the rules run.
 service cloud.firestore {
   match /databases/{database}/documents {
-    match /{document=**} {
-      allow read, write: if false;
+
+    // ---------- helpers ----------
+    //
+    // In reads that queries use, write `a == me() || b == me()`, not
+    // `me() in [a, b]`: a query fixes only one of the fields, and the rules
+    // cannot check the list form against it.
+
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function me() {
+      return request.auth.uid;
+    }
+
+    function data() {
+      return request.resource.data;
+    }
+
+    function changedOnly(keys) {
+      return data().diff(resource.data).affectedKeys().hasOnly(keys);
+    }
+
+    function userData(uid) {
+      return get(/databases/$(database)/documents/users/$(uid)).data;
+    }
+
+    function pet(petId) {
+      return get(/databases/$(database)/documents/pets/$(petId)).data;
+    }
+
+    function petAfter(petId) {
+      return getAfter(/databases/$(database)/documents/pets/$(petId)).data;
+    }
+
+    function isVetOf(clinicId) {
+      let u = userData(me());
+      return u.role == 'vet' && u.get('clinicId', null) == clinicId;
+    }
+
+    // Base64 images stay under 900 KB (ADR-001).
+    function validPhoto() {
+      return data().keys().hasOnly(['imageBase64'])
+        && data().imageBase64 is string
+        && data().imageBase64.size() <= 900 * 1024;
+    }
+
+    function pairId(a, b) {
+      return a < b ? a + '_' + b : b + '_' + a;
+    }
+
+    // [uid] is in [owner]'s block list.
+    function blockedBy(owner, uid) {
+      let path = /databases/$(database)/documents/users/$(owner)/private/blocks;
+      return exists(path) && uid in get(path).data.userIds;
+    }
+
+    // Accepting the transfer of [petId] to the signed-in user, in this batch.
+    function acceptingTransfer(petId) {
+      let path = /databases/$(database)/documents/transferRequests/$(petId);
+      return get(path).data.status == 'pending'
+        && getAfter(path).data.status == 'accepted'
+        && getAfter(path).data.toOwnerId == me();
+    }
+
+    function incomingTransfer(petId) {
+      let path = /databases/$(database)/documents/transferRequests/$(petId);
+      return exists(path) && get(path).data.status == 'pending'
+        && get(path).data.toOwnerId == me();
+    }
+
+    // Spam window counter (PLAN.md, "Spam sayımı"). [before] is null for
+    // the first send.
+    function counterOk(before, after, minutes) {
+      return (before == null || request.time > before.windowStart + duration.value(minutes, 'm'))
+        ? (after.sendCount == 1 && after.windowStart == request.time)
+        : (after.sendCount == before.sendCount + 1 && after.windowStart == before.windowStart);
+    }
+
+    // ---------- users ----------
+
+    match /users/{uid} {
+      allow read: if signedIn();
+      // Vet accounts are created only by the seed script.
+      allow create: if signedIn() && me() == uid
+        && data().keys().hasOnly(['role', 'name', 'shareCode', 'city', 'district'])
+        && data().role == 'owner'
+        && data().name is string && data().name.size() > 0
+        && data().shareCode is string;
+      allow update: if signedIn() && me() == uid
+        && changedOnly(['name', 'city', 'district'])
+        && data().name is string && data().name.size() > 0;
+
+      match /private/contact {
+        allow read: if signedIn() && (me() == uid
+          || exists(/databases/$(database)/documents/contactShares/$(pairId(me(), uid))));
+        allow write: if signedIn() && me() == uid
+          && data().keys().hasOnly(['phone', 'address'])
+          && data().phone is string;
+      }
+
+      match /private/blocks {
+        allow read: if signedIn() && me() == uid;
+        allow write: if signedIn() && me() == uid
+          && data().keys().hasOnly(['userIds'])
+          && data().userIds is list;
+      }
+
+      // Which notifications the user has seen or deleted.
+      match /private/notifications {
+        allow read: if signedIn() && me() == uid;
+        allow write: if signedIn() && me() == uid
+          && data().keys().hasOnly(['seen', 'deleted'])
+          && data().get('seen', []) is list
+          && data().get('deleted', []) is list;
+      }
+
+      // The sender writes the flag but can never read or remove it.
+      match /spamSenders/{senderUid} {
+        allow read, delete: if signedIn() && me() == uid;
+        allow create, update: if signedIn() && me() == senderUid && senderUid != uid
+          && data().keys().hasOnly(['flaggedAt'])
+          && data().flaggedAt == request.time;
+      }
+    }
+
+    match /userPhotos/{uid} {
+      allow read: if signedIn();
+      allow write: if signedIn() && me() == uid && validPhoto();
+    }
+
+    // Created together with an accepted match request; removed by blocking.
+    match /contactShares/{shareId} {
+      allow read: if signedIn() && me() in resource.data.userIds;
+      allow create, update: if signedIn() && validShare(shareId);
+      // Blocking deletes the share whether or not there is one.
+      allow delete: if signedIn() && (resource == null || me() in resource.data.userIds);
+
+      function validShare(shareId) {
+        let ids = data().userIds;
+        let req = /databases/$(database)/documents/matchRequests/$(data().matchRequestId);
+        let after = getAfter(req).data;
+        return data().keys().hasOnly(['userIds', 'matchRequestId', 'createdAt'])
+          && ids.size() == 2 && ids[0] < ids[1]
+          && shareId == ids[0] + '_' + ids[1]
+          && data().createdAt == request.time
+          && get(req).data.status == 'pending'
+          && after.status == 'accepted'
+          && after.toOwnerId == me()
+          && after.fromOwnerId in ids && after.toOwnerId in ids;
+      }
+    }
+
+    // ---------- clinics ----------
+
+    match /clinics/{clinicId} {
+      allow read: if signedIn();
+      // Created by the seed script; the clinic's vet edits contact fields.
+      allow update: if signedIn() && isVetOf(clinicId)
+        && changedOnly(['address', 'phone', 'workingHours'])
+        && data().address is string
+        && data().phone is string
+        && data().workingHours is list;
+
+      match /reviews/{authorId} {
+        allow read: if signedIn();
+        allow create, update: if signedIn() && me() == authorId
+          && data().keys().hasOnly(['authorName', 'rating', 'comment', 'createdAt'])
+          && data().authorName == userData(me()).name
+          && data().rating is int && data().rating >= 1 && data().rating <= 5
+          && data().comment is string && data().comment.size() <= 1000
+          && data().createdAt == request.time;
+      }
+    }
+
+    match /clinicPhotos/{clinicId} {
+      allow read: if signedIn();
+      allow write: if signedIn() && isVetOf(clinicId) && validPhoto();
+    }
+
+    match /breedRules/{breedId} {
+      allow read: if signedIn();
+    }
+
+    // ---------- pets ----------
+
+    match /pets/{petId} {
+      allow read: if signedIn();
+      allow create: if signedIn() && validPet()
+        && data().ownerId == me()
+        && data().active == true;
+      // Pets are never deleted, only made inactive.
+      allow update: if signedIn() && validPet() && (
+        (resource.data.ownerId == me() && data().ownerId == me())
+        || (changedOnly(['ownerId']) && data().ownerId == me() && acceptingTransfer(petId))
+      );
+
+      function validPet() {
+        return data().keys().hasOnly(['ownerId', 'name', 'species', 'breed', 'sex',
+            'birthDate', 'neutered', 'chipNo', 'active'])
+          && data().name is string && data().name.size() > 0
+          && data().species in ['cat', 'dog', 'rabbit', 'bird', 'fish']
+          && data().breed is string
+          && data().sex in ['male', 'female']
+          && data().birthDate is timestamp
+          && data().neutered is bool
+          && data().chipNo is string
+          && data().active is bool;
+      }
+    }
+
+    match /petPhotos/{petId} {
+      allow read: if signedIn();
+      allow write: if signedIn() && pet(petId).ownerId == me() && validPhoto();
+    }
+
+    // ---------- health ----------
+
+    // Readable by everyone signed in: eligibility is computed on the phone.
+    match /healthRecords/{recordId} {
+      allow read: if signedIn();
+      allow create: if signedIn()
+        && data().keys().hasOnly(['petId', 'ownerId', 'testType', 'vetId', 'clinicId',
+            'status', 'createdAt'])
+        && data().ownerId == me()
+        && pet(data().petId).ownerId == me()
+        && data().testType is string
+        && data().status == 'pending'
+        && data().createdAt == request.time
+        && userData(data().vetId).role == 'vet'
+        && userData(data().vetId).get('clinicId', null) == data().clinicId
+        && existsAfter(/databases/$(database)/documents/healthDocuments/$(recordId));
+      allow update: if signedIn() && resource.data.status == 'pending' && (
+        // Owner withdraws.
+        (resource.data.ownerId == me() && changedOnly(['status'])
+          && data().status == 'withdrawn')
+        // The selected vet approves or rejects.
+        || (resource.data.vetId == me() && changedOnly(['status', 'approvedAt', 'validUntil'])
+          && data().status == 'approved'
+          && data().approvedAt == request.time
+          && data().validUntil is timestamp && data().validUntil > request.time)
+        || (resource.data.vetId == me() && changedOnly(['status', 'rejectionReason'])
+          && data().status == 'rejected'
+          && data().rejectionReason is string
+          && data().rejectionReason.size() > 0 && data().rejectionReason.size() <= 500)
+      ) || (signedIn() && changedOnly(['ownerId']) && data().ownerId == me()
+          && acceptingTransfer(resource.data.petId));
+    }
+
+    // The image of a record. Only the owner and the selected vet read it;
+    // only a transfer may change it (its owner) after creation.
+    match /healthDocuments/{recordId} {
+      allow read: if signedIn() && me() in [resource.data.ownerId, resource.data.vetId];
+      allow create: if signedIn()
+        && data().keys().hasOnly(['ownerId', 'vetId', 'imageBase64'])
+        && data().ownerId == me()
+        && data().imageBase64 is string
+        && data().imageBase64.size() <= 900 * 1024
+        && getAfter(/databases/$(database)/documents/healthRecords/$(recordId)).data.vetId
+          == data().vetId;
+      allow update: if signedIn() && changedOnly(['ownerId']) && data().ownerId == me()
+        && acceptingTransfer(
+          getAfter(/databases/$(database)/documents/healthRecords/$(recordId)).data.petId);
+    }
+
+    // ---------- matching ----------
+
+    match /matchRequests/{requestId} {
+      // The receiver of a pending transfer reads the pet's requests so the
+      // acceptance can cancel them.
+      // Kept as separate statements: in a query each one is checked on its own.
+      // Reading a missing request is allowed so the sender can check first.
+      allow get: if signedIn() && (resource == null
+        || (resource.data.fromOwnerId == me() || resource.data.toOwnerId == me()));
+      allow list: if signedIn()
+        && (resource.data.fromOwnerId == me() || resource.data.toOwnerId == me());
+      allow list: if signedIn() && incomingTransfer(resource.data.fromPetId);
+      allow list: if signedIn() && incomingTransfer(resource.data.toPetId);
+
+      // First send, or a resend over an old request of the same pet pair.
+      allow create: if signedIn() && validSend(requestId, null);
+      allow update: if signedIn() && data().status == 'pending'
+        && resendAllowedFrom(resource.data)
+        && validSend(requestId, resource.data);
+
+      allow update: if signedIn() && resource.data.status == 'pending' && (
+        // Receiver accepts; the contact share is created in the same batch.
+        (me() == resource.data.toOwnerId && changedOnly(['status'])
+          && data().status == 'accepted'
+          && pet(resource.data.toPetId).ownerId == me()
+          && existsAfter(/databases/$(database)/documents/contactShares/$(pairId(resource.data.fromOwnerId, resource.data.toOwnerId))))
+        // Receiver rejects.
+        || (me() == resource.data.toOwnerId && changedOnly(['status', 'rejectedAt'])
+          && data().status == 'rejected' && data().rejectedAt == request.time)
+        // Sender takes it back.
+        || (me() == resource.data.fromOwnerId && changedOnly(['status'])
+          && data().status == 'withdrawn')
+        // Pet made inactive or transferred, or a block between the owners.
+        || (changedOnly(['status']) && data().status == 'cancelled'
+          && ((resource.data.fromOwnerId == me() || resource.data.toOwnerId == me())
+            || petAfter(resource.data.fromPetId).ownerId == me()
+            || petAfter(resource.data.toPetId).ownerId == me()))
+      );
+
+      // Receiver lifts the 30-day wait.
+      allow update: if signedIn() && resource.data.status == 'rejected'
+        && me() == resource.data.toOwnerId
+        && changedOnly(['resendAllowed']) && data().resendAllowed == true;
+
+      function resendAllowedFrom(old) {
+        return old.status in ['cancelled', 'withdrawn']
+          || (old.status == 'rejected'
+            && (old.resendAllowed == true
+              || request.time > old.rejectedAt + duration.value(30, 'd')));
+      }
+
+      function validSend(requestId, before) {
+        let from = pet(data().fromPetId);
+        let to = pet(data().toPetId);
+        let statsPath = /databases/$(database)/documents/requestStats/$(data().fromOwnerId + '_' + data().toOwnerId);
+        let statsBefore = exists(statsPath) ? get(statsPath).data : null;
+        let statsAfter = getAfter(statsPath).data;
+        return data().keys().hasOnly(['fromPetId', 'toPetId', 'fromOwnerId', 'toOwnerId',
+            'status', 'createdAt', 'resendAllowed', 'sendCount', 'windowStart'])
+          && requestId == data().fromPetId + '_' + data().toPetId
+          && data().fromOwnerId == me() && from.ownerId == me()
+          && data().toOwnerId == to.ownerId && to.ownerId != me()
+          && from.active == true && to.active == true
+          && from.breed == to.breed && from.sex != to.sex
+          && data().status == 'pending'
+          && data().createdAt == request.time
+          && data().resendAllowed == false
+          && !blockedBy(to.ownerId, me())
+          && counterOk(before, data(), 3)
+          && counterOk(statsBefore, statsAfter, 10)
+          && ((data().sendCount < 5 && statsAfter.sendCount < 15)
+            || getAfter(/databases/$(database)/documents/users/$(to.ownerId)/spamSenders/$(me())).data.flaggedAt == request.time);
+      }
+    }
+
+    // Sends from one user to all pets of another, for the 10-minute window.
+    match /requestStats/{statsId} {
+      allow get: if signedIn() && (resource == null || (resource.data.fromUid == me() || resource.data.toUid == me()));
+      allow list: if signedIn() && (resource.data.fromUid == me() || resource.data.toUid == me());
+      allow create: if signedIn() && validStats(statsId, null);
+      allow update: if signedIn() && validStats(statsId, resource.data);
+
+      function validStats(statsId, before) {
+        return data().keys().hasOnly(['fromUid', 'toUid', 'sendCount', 'windowStart'])
+          && data().fromUid == me()
+          && statsId == data().fromUid + '_' + data().toUid
+          && counterOk(before, data(), 10);
+      }
+    }
+
+    // ---------- transfer ----------
+
+    match /transferRequests/{petId} {
+      allow get: if signedIn() && (resource == null
+        || (resource.data.fromOwnerId == me() || resource.data.toOwnerId == me()));
+      allow list: if signedIn()
+        && (resource.data.fromOwnerId == me() || resource.data.toOwnerId == me());
+      allow create: if signedIn() && validTransfer(petId);
+      allow update: if signedIn() && resource.data.status != 'pending' && validTransfer(petId);
+      allow update: if signedIn() && resource.data.status == 'pending' && changedOnly(['status']) && (
+        // Receiver accepts; the pet moves to them in the same batch.
+        (me() == resource.data.toOwnerId && data().status == 'accepted'
+          && petAfter(petId).ownerId == me())
+        || (me() == resource.data.toOwnerId && data().status == 'rejected')
+        || (me() == resource.data.fromOwnerId && data().status == 'cancelled')
+      );
+
+      function validTransfer(petId) {
+        return data().keys().hasOnly(['petId', 'fromOwnerId', 'toOwnerId', 'status', 'createdAt'])
+          && data().petId == petId
+          && data().fromOwnerId == me() && pet(petId).ownerId == me()
+          && data().toOwnerId is string && data().toOwnerId != me()
+          && userData(data().toOwnerId).role == 'owner'
+          && data().status == 'pending'
+          && data().createdAt == request.time;
+      }
     }
   }
 }

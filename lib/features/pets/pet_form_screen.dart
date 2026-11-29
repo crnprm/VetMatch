@@ -114,6 +114,8 @@ class _PetFormState extends ConsumerState<_PetForm> {
     });
   }
 
+  bool get _asksChip => !noChipSpecies.contains(_species);
+
   Future<void> _save() async {
     if (_saving || !_formKey.currentState!.validate()) return;
     setState(() {
@@ -132,8 +134,8 @@ class _PetFormState extends ConsumerState<_PetForm> {
           breed: _breed!,
           sex: _sex!,
           birthDate: _birthDate!,
-          neutered: _neutered,
-          chipNo: _chipNo.text.trim(),
+          neutered: _asksChip && _neutered,
+          chipNo: _asksChip ? _chipNo.text.trim() : '',
           active: true,
         ));
         if (_newPhoto != null) await repo.setPetPhoto(id, _newPhoto!);
@@ -143,8 +145,8 @@ class _PetFormState extends ConsumerState<_PetForm> {
           name: _name.text.trim(),
           sex: _sex,
           birthDate: _birthDate,
-          neutered: _neutered,
-          chipNo: _chipNo.text.trim(),
+          neutered: _asksChip && _neutered,
+          chipNo: _asksChip ? _chipNo.text.trim() : '',
         ));
         if (_newPhoto != null) await repo.setPetPhoto(initial.id, _newPhoto!);
         if (mounted) context.pop();
@@ -334,27 +336,29 @@ class _PetFormState extends ConsumerState<_PetForm> {
               return null;
             },
           ),
-          gap,
-          TextFormField(
-            controller: _chipNo,
-            decoration: const InputDecoration(
-              labelText: 'Çip numarası',
-              helperText: '15 haneli mikroçip numarası',
-              border: OutlineInputBorder(),
+          if (_asksChip) ...[
+            gap,
+            TextFormField(
+              controller: _chipNo,
+              decoration: const InputDecoration(
+                labelText: 'Çip numarası',
+                helperText: '15 haneli mikroçip numarası',
+                border: OutlineInputBorder(),
+              ),
+              keyboardType: TextInputType.number,
+              maxLength: 15,
+              validator: (v) => RegExp(r'^\d{15}$').hasMatch((v ?? '').trim())
+                  ? null
+                  : 'Çip numarası 15 rakamdan oluşmalı.',
             ),
-            keyboardType: TextInputType.number,
-            maxLength: 15,
-            validator: (v) => RegExp(r'^\d{15}$').hasMatch((v ?? '').trim())
-                ? null
-                : 'Çip numarası 15 rakamdan oluşmalı.',
-          ),
-          SwitchListTile(
-            contentPadding: EdgeInsets.zero,
-            title: const Text('Kısırlaştırılmış'),
-            subtitle: const Text('Kısırlaştırılmış hayvanlar eşleşmeye katılamaz.'),
-            value: _neutered,
-            onChanged: (v) => setState(() => _neutered = v),
-          ),
+            SwitchListTile(
+              contentPadding: EdgeInsets.zero,
+              title: const Text('Kısırlaştırılmış'),
+              subtitle: const Text('Kısırlaştırılmış hayvanlar eşleşmeye katılamaz.'),
+              value: _neutered,
+              onChanged: (v) => setState(() => _neutered = v),
+            ),
+          ],
           if (_error != null) ...[
             gap,
             Text(

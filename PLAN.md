@@ -24,6 +24,7 @@ Bu dosya, proje raporundaki (README) kararların koda dökülme sırasını tan�
 | `users/{uid}/private/contact` | `phone`, `address?` | Sahibi okur ve yazar; başkası sadece ikisi arasında bir `contactShares` belgesi varsa okur. `address`: isteğe bağlı açık adres, telefonla aynı gizlilikte |
 | `userPhotos/{uid}` | `imageBase64` | Profil fotoğrafı (sıkıştırılmış JPEG, `petPhotos` ile aynı yöntem). Oturum açmış herkes okur; sadece `uid` sahibi yazar |
 | `users/{uid}/private/blocks` | `userIds[]` | Sadece sahibi okur/yazar. Kurallar `get()` ile okuyup engellenen kişinin istek oluşturmasını reddeder |
+| `users/{uid}/private/notifications` | `seen[]`, `deleted[]` | Okunan ve silinen bildirimlerin anahtarları (29 Kasım). Bildirimlerin kendisi saklanmaz, mevcut veriden üretilir. Sadece sahibi okur/yazar |
 | `contactShares/{uidA}_{uidB}` | `userIds[]`, `matchRequestId`, `createdAt` | ID: iki uid alfabetik sırayla. İstek kabul edilirken aynı batch'te oluşturulur (kural `getAfter` ile isteğin `accepted` olduğunu doğrular); engellemede silinir. Kullanıcı çifti başına tek belge |
 | `clinics/{clinicId}` | `name`, `location` (GeoPoint), `species[]`, `capabilities[]`, `address`, `phone`, `workingHours[]`, `googleRating` | Seed script oluşturur. O kliniğe bağlı veteriner (`users/{uid}.clinicId`) sadece `address`, `phone`, `workingHours` alanlarını güncelleyebilir. `workingHours`: ekranda gösterilen satırlar (ör. `Pazartesi–Cuma: 09:00–19:00`). `googleRating`: kurgusal demo puanı (0–5), Google'dan çekilmez, uygulama içi yorumlardan bağımsızdır |
 | `clinicPhotos/{clinicId}` | `imageBase64` | Klinik fotoğrafı (sıkıştırılmış JPEG, `petPhotos` ile aynı yöntem). Oturum açmış herkes okur; sadece o kliniğe bağlı veteriner yazar |
@@ -31,9 +32,9 @@ Bu dosya, proje raporundaki (README) kararların koda dökülme sırasını tan�
 | `pets/{petId}` | `ownerId`, `name`, `species`, `breed`, `sex`, `birthDate`, `neutered`, `chipNo`, `active` | Silinmez, `active: false` yapılır |
 | `petPhotos/{petId}` | `imageBase64` | Hayvanın fotoğrafı (sıkıştırılmış JPEG, ADR-001'deki yöntemle). `pets` belgesinden ayrı, aday listeleri küçük kalsın diye. Oturum açmış herkes okur; sadece `pets/{petId}.ownerId` yazar (kural `get()` ile kontrol eder). Sahiplik bu belgede tutulmadığı için devirde güncellenmesi gerekmez |
 | `healthRecords/{recordId}` | `petId`, `ownerId`, `testType`, `vetId`, `clinicId`, `status`, `rejectionReason?`, `approvedAt?`, `validUntil?`, `createdAt` | Oturum açmış herkes okuyabilir (uygunluk hesabı için); hassas veri içermez |
-| `healthDocuments/{recordId}` | `ownerId`, `vetId`, `imageBase64` | Sadece `ownerId` ve `vetId` okuyabilir; oluşturulduktan sonra değişmez |
+| `healthDocuments/{recordId}` | `ownerId`, `vetId`, `imageBase64` | Sadece `ownerId` ve `vetId` okuyabilir. Oluşturulduktan sonra sadece devir kabulünde `ownerId` değişir (kural aynı batch'te devrin `accepted` olduğunu doğrular) |
 | `breedRules/{breedId}` | `species`, `breed`, `requiredTests[]` (`testType`, `validityMonths`), `minAgeMonths`, `maxAgeMonths` | Sadece seed script yazar |
-| `matchRequests/{fromPetId}_{toPetId}` | `fromPetId`, `toPetId`, `fromOwnerId`, `toOwnerId`, `status`, `createdAt`, `rejectedAt?`, `resendAllowed`, `sendCount`, `windowStart` | `resendAllowed`'ı sadece `toOwnerId` `true` yapabilir; yeniden gönderimde `false`'a döner. `sendCount` / `windowStart`: bu hayvan çifti için 3 dakikalık spam penceresi |
+| `matchRequests/{fromPetId}_{toPetId}` | `fromPetId`, `toPetId`, `fromOwnerId`, `toOwnerId`, `status`, `createdAt`, `rejectedAt?`, `resendAllowed`, `sendCount`, `windowStart` | `resendAllowed`'ı sadece `toOwnerId` `true` yapabilir; yeniden gönderimde `false`'a döner. `sendCount` / `windowStart`: bu hayvan çifti için 3 dakikalık spam penceresi. Bekleyen bir devrin alıcısı, devri kabul ederken iptal edebilmek için o hayvanın isteklerini sorgulayabilir |
 | `requestStats/{fromUid}_{toUid}` | `fromUid`, `toUid`, `sendCount`, `windowStart` | Yönlüdür (sıralanmaz). Gönderen kişinin alıcının tüm hayvanlarına yaptığı gönderimler için 10 dakikalık pencere. Her gönderimle aynı batch'te güncellenir; iki taraf da okur, sadece `fromUid` yazar |
 | `users/{uid}/spamSenders/{fromUid}` | `flaggedAt` | Eşik aşıldığında gönderenin batch'i oluşturur. Gönderen yazabilir ama okuyamaz; sadece alıcı okur ve siler ("spam değil") |
 | `transferRequests/{petId}` | `petId`, `fromOwnerId`, `toOwnerId`, `status`, `createdAt` | Hayvan başına tek açık devir isteği |
@@ -93,6 +94,8 @@ Her fazın "bitti sayılır" maddeleri doğrulanabilir olmalı. Biri tutmuyorsa 
 
 ### Faz 2 — Firebase implementasyonları, güvenlik kuralları ve seed (Toprak)
 
+> 29 Kasım: kod tamam (`feature/firebase`). Kural testleri yeşil, seed verisi `emulator-data/`'da. Android emülatöründe elle doğrulama bekliyor. Spam sayacı ve 30 gün kuralı (`lib/domain/match_rules.dart`) Faz 3'ten öne alındı, çünkü kurallar gönderimde bunları istiyor.
+
 1. `lib/data/firebase/`: repository arayüzlerinin Firestore implementasyonları.
 2. `firestore.rules`: tablodaki erişim kuralları.
 3. `firestore-tests/`: `@firebase/rules-unit-testing` ile kural testleri. En az şu durumlar:
@@ -114,6 +117,8 @@ Her fazın "bitti sayılır" maddeleri doğrulanabilir olmalı. Biri tutmuyorsa 
 **Bitti sayılır:** `cd firestore-tests && npm test` yeşil; seed verisi Emulator UI'da görünüyor; Firebase implementasyonu ile uygulama emülatöre bağlanıp klinik listesini okuyabiliyor.
 
 ### Faz 3 — İş mantığı (Toprak)
+
+> 29 Kasım: uygunluk (`lib/domain/eligibility.dart`) yazıldı ve aday listesine bağlandı. Kendi hayvanı uygun değilse aday listesi boş kalır. Aday satırında istek durumu etiketi var ("İstek gönderdin", "Sana istek gönderdi", "Eşleştiniz"). Devir akışı ve kural testi Faz 2'de yazıldı.
 
 1. `lib/domain/eligibility.dart`: uygunluk hesabı, saf Dart (Firebase'e bağımlı değil).
 2. Durum geçişleri: belge geri çekme, onay/red, eşleşme isteği kabul (`contactShares` ile tek batch)/red/geri çekme/yeniden gönderim (30 gün ve `resendAllowed` kontrolü), spam sayacı ve pencere hesabı (`lib/domain/` altında saf Dart, birim testli), hayvanı pasif yapınca bekleyen isteklerin iptali (tek batch), engelleme ve engel kaldırma (tek batch).

@@ -8,8 +8,10 @@ import '../models/contact_share.dart';
 import '../models/health_document.dart';
 import '../models/health_record.dart';
 import '../models/match_request.dart';
+import '../models/notification_state.dart';
 import '../models/pet.dart';
 import '../models/pet_photo.dart';
+import '../models/request_stats.dart';
 import '../models/review.dart';
 import '../models/spam_sender.dart';
 import '../models/transfer_request.dart';
@@ -25,6 +27,7 @@ class FakeStore {
   final phones = <String, String>{};
   final addresses = <String, String>{};
   final userPhotos = <String, UserPhoto>{};
+  final notificationStates = <String, NotificationState>{};
   final blocks = <String, Set<String>>{};
   final contactShares = <String, ContactShare>{};
   final clinics = <String, Clinic>{};
@@ -38,6 +41,7 @@ class FakeStore {
   final healthDocuments = <String, HealthDocument>{};
   final breedRules = <String, BreedRule>{};
   final matchRequests = <String, MatchRequest>{};
+  final requestStats = <String, RequestStats>{};
 
   /// receiverUid -> senderUid -> flag
   final spamSenders = <String, Map<String, SpamSender>>{};

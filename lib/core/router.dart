@@ -54,16 +54,7 @@ String vetRecordPath(RecordBox box, String recordId) =>
     '/belgeler/${box.slug}/$recordId';
 
 /// Sends signed-out users to the login screen and signed-in users away from it.
-///
-/// [placeholderHome] replaces the whole app with a single page; it is used
-/// until the Firebase implementations arrive in Phase 2.
-GoRouter buildRouter(Ref ref, {WidgetBuilder? placeholderHome}) {
-  if (placeholderHome != null) {
-    return GoRouter(routes: [
-      GoRoute(path: homePath, builder: (context, _) => placeholderHome(context)),
-    ]);
-  }
-
+GoRouter buildRouter(Ref ref) {
   // Start from the current uid so the first frame is already the right screen.
   final auth = ValueNotifier<String?>(ref.read(authRepositoryProvider).currentUid);
   ref.listen(authStateProvider, (_, next) {

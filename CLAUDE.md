@@ -99,6 +99,7 @@ flutter run -d web-server --web-port 3000 --dart-define=USE_EMULATOR=true   # we
 flutter analyze
 flutter test
 cd firestore-tests && npm test                         # güvenlik kuralı testleri
+cd tools/seed && npm run seed                          # demo verisini üretip emulator-data/'ya aktarır
 ```
 
 ## Klasör yapısı

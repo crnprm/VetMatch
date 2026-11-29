@@ -1,14 +1,14 @@
+import '../../domain/match_rules.dart';
 import '../models/contact_share.dart';
 import '../models/match_request.dart';
 import '../models/pet.dart';
+import '../models/request_stats.dart';
 import '../models/spam_sender.dart';
 import '../repositories/match_repository.dart';
 import '../repositories/repository_exception.dart';
 import 'fake_block_repository.dart';
 import 'fake_store.dart';
 
-/// Simplified: the 30-day wait and spam counting arrive with lib/domain/
-/// in Phase 3.
 class FakeMatchRepository implements MatchRepository {
   FakeMatchRepository(this._s);
 
@@ -31,12 +31,16 @@ class FakeMatchRepository implements MatchRepository {
     final id = MatchRequest.idFor(fromPet.id, toPet.id);
     final existing = _s.matchRequests[id];
     final blocked = _s.blocks[toPet.ownerId]?.contains(fromPet.ownerId) ?? false;
-    if (blocked ||
-        existing?.status == MatchStatus.pending ||
-        existing?.status == MatchStatus.accepted) {
+    final now = DateTime.now();
+    if (blocked || !canSend(existing, now)) {
       throw const RepositoryException('İstek gönderilemedi.');
     }
-    final now = DateTime.now();
+    final statsId = RequestStats.idFor(fromPet.ownerId, toPet.ownerId);
+    final stats = _s.requestStats[statsId];
+    final pair = nextSendCount(
+        count: existing?.sendCount, windowStart: existing?.windowStart, now: now, window: pairWindow);
+    final owner = nextSendCount(
+        count: stats?.sendCount, windowStart: stats?.windowStart, now: now, window: ownerWindow);
     _s.matchRequests[id] = MatchRequest(
       fromPetId: fromPet.id,
       toPetId: toPet.id,
@@ -45,9 +49,19 @@ class FakeMatchRepository implements MatchRepository {
       status: MatchStatus.pending,
       createdAt: now,
       resendAllowed: false,
-      sendCount: 1,
-      windowStart: now,
+      sendCount: pair.count,
+      windowStart: pair.newWindow ? now : existing!.windowStart,
     );
+    _s.requestStats[statsId] = RequestStats(
+      fromUid: fromPet.ownerId,
+      toUid: toPet.ownerId,
+      sendCount: owner.count,
+      windowStart: owner.newWindow ? now : stats!.windowStart,
+    );
+    if (isSpam(pairCount: pair.count, ownerCount: owner.count)) {
+      (_s.spamSenders[toPet.ownerId] ??= {})[fromPet.ownerId] =
+          SpamSender(senderUid: fromPet.ownerId, flaggedAt: now);
+    }
     _s.notify();
   }
 

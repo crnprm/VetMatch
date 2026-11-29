@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:vetmatch/data/fake/fake_seed.dart';
 import 'package:vetmatch/data/models/match_request.dart';
 import 'package:vetmatch/providers/fake_overrides.dart';
+import 'package:vetmatch/providers/match_providers.dart';
 import 'package:vetmatch/providers/repository_providers.dart';
 
 // Smoke test of the fake wiring that screens will use with USE_FAKE=true.
@@ -66,5 +67,17 @@ void main() {
 
     await clinics.setClinicPhoto('clinic2', 'abc');
     expect((await clinics.watchClinicPhoto('clinic2').first)?.imageBase64, 'abc');
+  });
+
+  test('Pamuk sees Duman as a candidate, Zeytin sees nobody', () async {
+    await c.read(authRepositoryProvider).signIn(email: 'sahip1@vetmatch.test', password: fakePassword);
+    c.listen(candidatesProvider('pet1'), (_, _) {});
+    c.listen(candidatesProvider('pet4'), (_, _) {});
+    // Let the streams behind the provider deliver.
+    for (var i = 0; i < 20 && c.read(candidatesProvider('pet1')).isEmpty; i++) {
+      await Future<void>.delayed(Duration.zero);
+    }
+    expect([for (final p in c.read(candidatesProvider('pet1'))) p.id], ['pet2']);
+    expect(c.read(candidatesProvider('pet4')), isEmpty);
   });
 }

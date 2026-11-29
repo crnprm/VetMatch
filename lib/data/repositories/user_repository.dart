@@ -1,5 +1,6 @@
 import '../models/app_user.dart';
 import '../models/contact.dart';
+import '../models/notification_state.dart';
 import '../models/user_photo.dart';
 
 abstract interface class UserRepository {
@@ -30,4 +31,11 @@ abstract interface class UserRepository {
 
   /// Creates or replaces `userPhotos/{uid}`.
   Future<void> setUserPhoto(String uid, String imageBase64);
+
+  /// Seen and deleted notification keys; empty until something is stored.
+  Stream<NotificationState> watchNotificationState(String uid);
+
+  Future<void> markNotificationsSeen(String uid, Iterable<String> keys);
+
+  Future<void> deleteNotifications(String uid, Iterable<String> keys);
 }

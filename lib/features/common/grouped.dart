@@ -10,10 +10,15 @@ class InfoPill extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final colors = theme.colorScheme;
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 14),
       decoration: BoxDecoration(
-        color: theme.colorScheme.primaryContainer,
+        // Peach by day; at night the peach is too light under the yellow
+        // label, so the pill takes the card navy.
+        color: theme.brightness == Brightness.dark
+            ? colors.secondaryContainer
+            : colors.primaryContainer,
         borderRadius: BorderRadius.circular(16),
       ),
       child: Text.rich(

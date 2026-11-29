@@ -22,11 +22,14 @@ String petSummary(Pet p) => [
 
 /// Avatar, name and a short summary; [trailing] sits on the right.
 class PetRow extends ConsumerWidget {
-  const PetRow({super.key, required this.petId, required this.onTap, this.trailing});
+  const PetRow({super.key, required this.petId, required this.onTap, this.trailing, this.label});
 
   final String petId;
   final VoidCallback onTap;
   final Widget? trailing;
+
+  /// A short status line, e.g. "Sana istek gönderdi".
+  final String? label;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -58,6 +61,16 @@ class PetRow extends ConsumerWidget {
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                   ),
+                  if (label != null)
+                    Text(
+                      label!,
+                      style: theme.textTheme.labelMedium?.copyWith(
+                        color: theme.colorScheme.primary,
+                        fontWeight: FontWeight.w600,
+                      ),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
                 ],
               ),
             ),
@@ -122,7 +135,11 @@ class _RequestActionsState extends ConsumerState<RequestActions> {
   }
 
   void _accept() => _run(
-        () => ref.read(matchRepositoryProvider).acceptRequest(_r.id),
+        () async {
+          await ref.read(matchRepositoryProvider).acceptRequest(_r.id);
+          // The contact share exists only now that the write is done.
+          ref.invalidate(contactProvider(_r.fromOwnerId));
+        },
         'Eşleştiniz! İletişim bilgileri artık görünür.',
       );
 

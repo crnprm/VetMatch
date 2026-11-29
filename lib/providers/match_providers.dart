@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../data/models/contact.dart';
 import '../data/models/match_request.dart';
 import '../data/models/pet.dart';
 import 'repository_providers.dart';
@@ -41,10 +42,10 @@ final outgoingRequestsProvider = StreamProvider<List<MatchRequest>>((ref) {
       );
 });
 
-/// The other user's phone, or null while there is no accepted match between
-/// you. Not cached, so it is read again after a request is accepted.
-final phoneProvider = FutureProvider.autoDispose.family<String?, String>(
-  (ref, uid) => ref.watch(userRepositoryProvider).getPhone(uid),
+/// A user's phone and address, or null while there is no accepted match
+/// between you. Not cached, so it is read again after a request is accepted.
+final contactProvider = FutureProvider.autoDispose.family<Contact?, String>(
+  (ref, uid) => ref.watch(userRepositoryProvider).getContact(uid),
 );
 
 /// Candidates passed over with "Geç", as `{myPetId}_{otherPetId}`. Kept only

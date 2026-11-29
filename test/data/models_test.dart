@@ -3,6 +3,7 @@ import 'package:latlong2/latlong.dart';
 import 'package:vetmatch/data/models/app_user.dart';
 import 'package:vetmatch/data/models/breed_rule.dart';
 import 'package:vetmatch/data/models/clinic.dart';
+import 'package:vetmatch/data/models/clinic_photo.dart';
 import 'package:vetmatch/data/models/contact.dart';
 import 'package:vetmatch/data/models/contact_share.dart';
 import 'package:vetmatch/data/models/health_document.dart';
@@ -15,15 +16,17 @@ import 'package:vetmatch/data/models/review.dart';
 import 'package:vetmatch/data/models/spam_sender.dart';
 import 'package:vetmatch/data/models/species.dart';
 import 'package:vetmatch/data/models/transfer_request.dart';
+import 'package:vetmatch/data/models/user_photo.dart';
 
 final t1 = DateTime.utc(2026, 11, 27, 10);
 final t2 = DateTime.utc(2027, 11, 27, 10);
 
 void main() {
-  test('AppUser round trip (vet with clinic, owner without)', () {
+  test('AppUser round trip (vet with clinic, owner with and without place)', () {
     for (final u in [
       AppUser(id: 'u1', role: UserRole.vet, name: 'Dr. Ada', shareCode: 'VM-4K7Q', clinicId: 'c1'),
       AppUser(id: 'u2', role: UserRole.owner, name: 'Ali', shareCode: 'VM-9P2X'),
+      AppUser(id: 'u3', role: UserRole.owner, name: 'Ece', shareCode: 'VM-3R5T', city: 'Malatya', district: 'Battalgazi'),
     ]) {
       final back = AppUser.fromMap(u.id, u.toMap());
       expect(back.toMap(), u.toMap());
@@ -31,9 +34,23 @@ void main() {
     }
   });
 
-  test('Contact round trip', () {
-    const c = Contact(uid: 'u1', phone: '+905551112233');
-    expect(Contact.fromMap('u1', c.toMap()).toMap(), c.toMap());
+  test('Contact round trip (with and without address)', () {
+    for (final c in const [
+      Contact(uid: 'u1', phone: '+905551112233'),
+      Contact(uid: 'u1', phone: '+905551112233', address: 'Örnek Sok. No: 5'),
+    ]) {
+      expect(Contact.fromMap('u1', c.toMap()).toMap(), c.toMap());
+    }
+  });
+
+  test('UserPhoto round trip', () {
+    const p = UserPhoto(uid: 'u1', imageBase64: 'abc');
+    expect(UserPhoto.fromMap('u1', p.toMap()).toMap(), p.toMap());
+  });
+
+  test('ClinicPhoto round trip', () {
+    const p = ClinicPhoto(clinicId: 'c1', imageBase64: 'abc');
+    expect(ClinicPhoto.fromMap('c1', p.toMap()).toMap(), p.toMap());
   });
 
   test('ContactShare round trip and order-independent id', () {

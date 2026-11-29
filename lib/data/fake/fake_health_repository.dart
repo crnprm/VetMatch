@@ -24,6 +24,12 @@ class FakeHealthRepository implements HealthRepository {
           ]);
 
   @override
+  Stream<List<HealthRecord>> watchRecordsOfVet(String vetId) => _s.watch(() => [
+        for (final r in _s.healthRecords.values)
+          if (r.vetId == vetId) r,
+      ]);
+
+  @override
   Future<List<BreedRule>> getBreedRules() async => _s.breedRules.values.toList();
 
   @override

@@ -10,7 +10,7 @@ import '../../data/models/clinic.dart';
 import '../../providers/location_provider.dart';
 import '../../providers/session_providers.dart';
 import '../clinics/clinic_labels.dart';
-import '../common/coming_soon_screen.dart';
+import '../vet/vet_home_screen.dart';
 
 class HomeScreen extends ConsumerWidget {
   const HomeScreen({super.key});
@@ -19,10 +19,7 @@ class HomeScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final role = ref.watch(currentUserProvider).value?.role;
     if (role == UserRole.vet) {
-      return const ComingSoonScreen(
-        title: 'Bekleyen belgeler',
-        icon: Icons.assignment_outlined,
-      );
+      return const VetHomeScreen();
     }
 
     // Show Malatya right away; move to the real location once it arrives.

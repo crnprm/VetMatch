@@ -21,13 +21,25 @@ class VetMatchApp extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     return MaterialApp.router(
       title: 'VetMatch',
-      // Violet (menekşe) as the main colour, Nile green (nil yeşili) behind
-      // secondary buttons and avatars.
+      // Calico colours: ginger for actions and the app bar, peach for
+      // avatars and quick facts, beige for grouped rows, cream behind it all,
+      // near-black for text.
       theme: ThemeData(
         colorScheme: .fromSeed(
-          seedColor: const Color(0xFF6B4FA0),
-          secondaryContainer: const Color(0xFFC8E3CF),
-          onSecondaryContainer: const Color(0xFF1F3A2A),
+          seedColor: const Color(0xFFD96A2B),
+          primary: const Color(0xFFD96A2B),
+          onPrimary: Colors.white,
+          primaryContainer: const Color(0xFFFBE3CF),
+          onPrimaryContainer: const Color(0xFF7A3510),
+          secondaryContainer: const Color(0xFFF3E6D6),
+          onSecondaryContainer: const Color(0xFF2B2320),
+          surface: const Color(0xFFFFF8EF),
+          onSurface: const Color(0xFF2B2320),
+          surfaceContainerHighest: const Color(0xFFF3E6D6),
+        ),
+        appBarTheme: const AppBarTheme(
+          backgroundColor: Color(0xFFE8893F),
+          foregroundColor: Colors.white,
         ),
       ),
       routerConfig: ref.watch(_routerProvider),

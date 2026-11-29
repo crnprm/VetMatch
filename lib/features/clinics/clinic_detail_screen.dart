@@ -8,6 +8,7 @@ import '../../data/models/review.dart';
 import '../../providers/session_providers.dart';
 import '../common/info_section.dart';
 import 'clinic_labels.dart';
+import 'clinic_photo_view.dart';
 
 class ClinicDetailScreen extends ConsumerWidget {
   const ClinicDetailScreen({super.key, required this.clinicId});
@@ -26,9 +27,22 @@ class ClinicDetailScreen extends ConsumerWidget {
     }
     final theme = Theme.of(context);
 
+    final hasPhoto = ref.watch(clinicPhotoProvider(clinicId)).value != null;
+
     return ListView(
       padding: const EdgeInsets.all(16),
       children: [
+        // Shown only when the clinic's vet has uploaded one.
+        if (hasPhoto) ...[
+          ClipRRect(
+            borderRadius: BorderRadius.circular(16),
+            child: AspectRatio(
+              aspectRatio: 4 / 3,
+              child: ClinicPhotoView(clinicId: clinicId),
+            ),
+          ),
+          const SizedBox(height: 16),
+        ],
         Text(clinic.name, style: theme.textTheme.headlineSmall),
         const SizedBox(height: 4),
         _GoogleRating(rating: clinic.googleRating),
@@ -167,9 +181,13 @@ class _Reviews extends ConsumerWidget {
               crossAxisAlignment: .start,
               children: [
                 Text(
-                  'Ortalama ${formatRating(_average(list))} · ${list.length} yorum',
+                  'Ortalama ${formatRating(averageRating(list))} · ${list.length} yorum',
                 ),
-                for (final r in list) _ReviewTile(review: r),
+                for (final r in list)
+                  Padding(
+                    padding: const EdgeInsets.only(top: 12),
+                    child: ReviewTile(review: r),
+                  ),
               ],
             ),
           AsyncError() => const Text('Yorumlar yüklenemedi.'),
@@ -178,53 +196,51 @@ class _Reviews extends ConsumerWidget {
       ],
     );
   }
-
-  static double _average(List<Review> list) =>
-      list.fold(0, (sum, r) => sum + r.rating) / list.length;
 }
 
-class _ReviewTile extends StatelessWidget {
-  const _ReviewTile({required this.review});
+double averageRating(List<Review> list) =>
+    list.fold(0.0, (sum, r) => sum + r.rating) / list.length;
+
+/// Author and date, stars, then the comment.
+class ReviewTile extends StatelessWidget {
+  const ReviewTile({super.key, required this.review});
 
   final Review review;
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    return Padding(
-      padding: const EdgeInsets.only(top: 12),
-      child: Column(
-        crossAxisAlignment: .start,
-        children: [
-          Row(
-            children: [
-              Expanded(
-                child: Text(
-                  review.authorName,
-                  style: theme.textTheme.titleSmall,
-                  overflow: TextOverflow.ellipsis,
-                ),
+    return Column(
+      crossAxisAlignment: .start,
+      children: [
+        Row(
+          children: [
+            Expanded(
+              child: Text(
+                review.authorName,
+                style: theme.textTheme.titleSmall,
+                overflow: TextOverflow.ellipsis,
               ),
-              Text(formatDate(review.createdAt), style: theme.textTheme.bodySmall),
-            ],
-          ),
-          const SizedBox(height: 2),
-          Row(
-            children: [
-              for (var i = 1; i <= 5; i++)
-                Icon(
-                  i <= review.rating ? Icons.star : Icons.star_border,
-                  size: 16,
-                  color: Colors.amber,
-                ),
-            ],
-          ),
-          if (review.comment.isNotEmpty) ...[
-            const SizedBox(height: 4),
-            Text(review.comment),
+            ),
+            Text(formatDate(review.createdAt), style: theme.textTheme.bodySmall),
           ],
+        ),
+        const SizedBox(height: 2),
+        Row(
+          children: [
+            for (var i = 1; i <= 5; i++)
+              Icon(
+                i <= review.rating ? Icons.star : Icons.star_border,
+                size: 16,
+                color: Colors.amber,
+              ),
+          ],
+        ),
+        if (review.comment.isNotEmpty) ...[
+          const SizedBox(height: 4),
+          Text(review.comment),
         ],
-      ),
+      ],
     );
   }
 }

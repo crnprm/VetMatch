@@ -1,5 +1,7 @@
 import '../models/app_user.dart';
+import '../models/contact.dart';
 import '../models/contact_share.dart';
+import '../models/user_photo.dart';
 import '../repositories/user_repository.dart';
 import 'fake_store.dart';
 
@@ -27,11 +29,54 @@ class FakeUserRepository implements UserRepository {
       ]);
 
   @override
-  Future<String?> getPhone(String uid) async {
+  Future<Contact?> getContact(String uid) async {
     final me = _s.currentUid;
     if (me == null) return null;
     final allowed =
         me == uid || _s.contactShares.containsKey(ContactShare.idFor(me, uid));
-    return allowed ? _s.phones[uid] : null;
+    final phone = _s.phones[uid];
+    if (!allowed || phone == null) return null;
+    return Contact(uid: uid, phone: phone, address: _s.addresses[uid]);
+  }
+
+  @override
+  Future<void> updateProfile(
+    String uid, {
+    required String name,
+    String? city,
+    String? district,
+  }) async {
+    final u = _s.users[uid]!;
+    _s.users[uid] = AppUser(
+      id: u.id,
+      role: u.role,
+      name: name,
+      shareCode: u.shareCode,
+      clinicId: u.clinicId,
+      city: city,
+      district: district,
+    );
+    _s.notify();
+  }
+
+  @override
+  Future<void> setContact(String uid, {required String phone, String? address}) async {
+    _s.phones[uid] = phone;
+    if (address == null) {
+      _s.addresses.remove(uid);
+    } else {
+      _s.addresses[uid] = address;
+    }
+    _s.notify();
+  }
+
+  @override
+  Stream<UserPhoto?> watchUserPhoto(String uid) =>
+      _s.watch(() => _s.userPhotos[uid]);
+
+  @override
+  Future<void> setUserPhoto(String uid, String imageBase64) async {
+    _s.userPhotos[uid] = UserPhoto(uid: uid, imageBase64: imageBase64);
+    _s.notify();
   }
 }

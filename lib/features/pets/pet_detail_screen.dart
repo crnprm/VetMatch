@@ -12,6 +12,7 @@ import '../../providers/repository_providers.dart';
 import '../../providers/session_providers.dart';
 import '../../providers/transfer_providers.dart';
 import '../clinics/clinic_labels.dart';
+import '../common/grouped.dart';
 import 'pet_avatar.dart';
 import 'pet_labels.dart';
 
@@ -64,143 +65,26 @@ class PetDetailScreen extends ConsumerWidget {
         Row(
           children: [
             Expanded(
-              child: _Pill(
+              child: InfoPill(
                 label: 'Yaş',
                 value: formatAge(pet.birthDate, DateTime.now()),
               ),
             ),
             const SizedBox(width: 12),
-            Expanded(child: _Pill(label: 'Cinsiyet', value: sexLabels[pet.sex]!)),
+            Expanded(child: InfoPill(label: 'Cinsiyet', value: sexLabels[pet.sex]!)),
           ],
         ),
         sectionGap,
-        const _SectionHeader(title: 'Bilgiler'),
-        _Group(children: [
-          _InfoRow('Doğum tarihi', formatDate(pet.birthDate)),
-          _InfoRow('Kısırlaştırılmış', pet.neutered ? 'Evet' : 'Hayır'),
-          _InfoRow('Çip numarası', pet.chipNo),
+        const SectionHeader(title: 'Bilgiler'),
+        InfoGroup(children: [
+          InfoRow('Doğum tarihi', formatDate(pet.birthDate)),
+          InfoRow('Kısırlaştırılmış', pet.neutered ? 'Evet' : 'Hayır'),
+          InfoRow('Çip numarası', pet.chipNo),
         ]),
         sectionGap,
         _HealthRecords(pet: pet),
         sectionGap,
         _Transfer(pet: pet),
-      ],
-    );
-  }
-}
-
-/// "Yaş  2 yaş 8 ay" in a rounded box.
-class _Pill extends StatelessWidget {
-  const _Pill({required this.label, required this.value});
-
-  final String label;
-  final String value;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 14),
-      decoration: BoxDecoration(
-        color: theme.colorScheme.surfaceContainerHighest,
-        borderRadius: BorderRadius.circular(16),
-      ),
-      child: Text.rich(
-        TextSpan(children: [
-          TextSpan(
-            text: '$label  ',
-            style: TextStyle(color: theme.colorScheme.primary),
-          ),
-          TextSpan(
-            text: value,
-            style: const TextStyle(fontWeight: FontWeight.w600),
-          ),
-        ]),
-        textAlign: .center,
-        style: theme.textTheme.titleMedium,
-      ),
-    );
-  }
-}
-
-/// Section title on the left, an optional action on the right.
-class _SectionHeader extends StatelessWidget {
-  const _SectionHeader({required this.title, this.action, this.onAction});
-
-  final String title;
-  final String? action;
-  final VoidCallback? onAction;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 8),
-      child: Row(
-        children: [
-          Expanded(child: Text(title, style: theme.textTheme.titleLarge)),
-          if (action != null)
-            TextButton.icon(
-              onPressed: onAction,
-              iconAlignment: IconAlignment.end,
-              icon: const Icon(Icons.add_circle),
-              label: Text(action!),
-            ),
-        ],
-      ),
-    );
-  }
-}
-
-/// Rows in one rounded grey box, split by thin lines.
-class _Group extends StatelessWidget {
-  const _Group({required this.children});
-
-  final List<Widget> children;
-
-  @override
-  Widget build(BuildContext context) {
-    final colors = Theme.of(context).colorScheme;
-    return Container(
-      decoration: BoxDecoration(
-        color: colors.surfaceContainerHighest,
-        borderRadius: BorderRadius.circular(16),
-      ),
-      child: Column(
-        crossAxisAlignment: .stretch,
-        children: [
-          for (final (i, child) in children.indexed) ...[
-            if (i > 0)
-              Divider(height: 1, indent: 16, endIndent: 16, color: colors.outlineVariant),
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-              child: child,
-            ),
-          ],
-        ],
-      ),
-    );
-  }
-}
-
-class _InfoRow extends StatelessWidget {
-  const _InfoRow(this.label, this.value);
-
-  final String label;
-  final String value;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    return Row(
-      children: [
-        Expanded(child: Text(label, style: theme.textTheme.bodyLarge)),
-        const SizedBox(width: 12),
-        Text(
-          value,
-          style: theme.textTheme.bodyLarge
-              ?.copyWith(color: theme.colorScheme.onSurfaceVariant),
-        ),
       ],
     );
   }
@@ -232,12 +116,12 @@ class _Transfer extends ConsumerWidget {
     return Column(
       crossAxisAlignment: .stretch,
       children: [
-        _SectionHeader(
+        SectionHeader(
           title: 'Devir',
           action: pending == null ? 'Devret' : null,
           onAction: () => context.go(transferPath(pet.id)),
         ),
-        _Group(children: [
+        InfoGroup(children: [
           if (pending == null)
             Text('${pet.name} adlı hayvanı başka bir hayvan sahibine devredebilirsin.')
           else
@@ -288,12 +172,12 @@ class _HealthRecords extends ConsumerWidget {
     return Column(
       crossAxisAlignment: .stretch,
       children: [
-        _SectionHeader(
+        SectionHeader(
           title: 'Sağlık belgeleri',
           action: needsTests ? 'Belge yükle' : null,
           onAction: () => context.go(uploadHealthPath(pet.id)),
         ),
-        _Group(children: rows),
+        InfoGroup(children: rows),
         if (!needsTests)
           Padding(
             padding: const EdgeInsets.only(top: 8, left: 4),

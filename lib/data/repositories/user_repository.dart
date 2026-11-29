@@ -1,4 +1,6 @@
 import '../models/app_user.dart';
+import '../models/contact.dart';
+import '../models/user_photo.dart';
 
 abstract interface class UserRepository {
   Stream<AppUser?> watchUser(String uid);
@@ -8,7 +10,24 @@ abstract interface class UserRepository {
 
   Stream<List<AppUser>> watchVetsOfClinic(String clinicId);
 
-  /// The phone of [uid], or null if the signed-in user may not see it
-  /// (no accepted match between them).
-  Future<String?> getPhone(String uid);
+  /// Phone and address of [uid], or null if the signed-in user may not see
+  /// them (no accepted match between them).
+  Future<Contact?> getContact(String uid);
+
+  /// Updates name and place on `users/{uid}`; role and share code stay.
+  Future<void> updateProfile(
+    String uid, {
+    required String name,
+    String? city,
+    String? district,
+  });
+
+  /// Replaces `users/{uid}/private/contact`.
+  Future<void> setContact(String uid, {required String phone, String? address});
+
+  /// `userPhotos/{uid}`, or null when there is no photo.
+  Stream<UserPhoto?> watchUserPhoto(String uid);
+
+  /// Creates or replaces `userPhotos/{uid}`.
+  Future<void> setUserPhoto(String uid, String imageBase64);
 }

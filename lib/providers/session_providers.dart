@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../data/models/app_user.dart';
 import '../data/models/clinic.dart';
+import '../data/models/clinic_photo.dart';
 import '../data/models/review.dart';
 import 'repository_providers.dart';
 
@@ -14,6 +15,10 @@ final currentUserProvider = StreamProvider<AppUser?>((ref) {
 
 final clinicsProvider = StreamProvider<List<Clinic>>(
   (ref) => ref.watch(clinicRepositoryProvider).watchClinics(),
+);
+
+final clinicPhotoProvider = StreamProvider.family<ClinicPhoto?, String>(
+  (ref, clinicId) => ref.watch(clinicRepositoryProvider).watchClinicPhoto(clinicId),
 );
 
 /// In-app reviews of a clinic, newest first.

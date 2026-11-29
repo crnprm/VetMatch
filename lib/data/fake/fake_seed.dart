@@ -38,14 +38,15 @@ FakeStore seedFakeStore({DateTime? now}) {
   }
 
   account('sahip1@vetmatch.test',
-      const AppUser(id: 'owner1', role: UserRole.owner, name: 'Ayşe Yılmaz', shareCode: 'VM-A1B2'),
+      const AppUser(id: 'owner1', role: UserRole.owner, name: 'Ayşe Yılmaz', shareCode: 'VM-A1B2', city: 'Malatya', district: 'Battalgazi'),
       '+905550000001');
   account('sahip2@vetmatch.test',
-      const AppUser(id: 'owner2', role: UserRole.owner, name: 'Mehmet Öz', shareCode: 'VM-C3D4'),
+      const AppUser(id: 'owner2', role: UserRole.owner, name: 'Mehmet Öz', shareCode: 'VM-C3D4', city: 'Malatya', district: 'Yeşilyurt'),
       '+905550000002');
   account('sahip3@vetmatch.test',
-      const AppUser(id: 'owner3', role: UserRole.owner, name: 'Zeynep Ak', shareCode: 'VM-E5F6'),
+      const AppUser(id: 'owner3', role: UserRole.owner, name: 'Zeynep Ak', shareCode: 'VM-E5F6', city: 'Elazığ', district: 'Merkez'),
       '+905550000003');
+  s.addresses['owner1'] = 'Çavuşoğlu Mah. Örnek Sok. No: 5, Battalgazi / Malatya';
   account('vet1@vetmatch.test',
       const AppUser(id: 'vet1', role: UserRole.vet, name: 'Dr. Ece Kaya', shareCode: 'VM-V1V1', clinicId: 'clinic1'),
       '+905550000011');

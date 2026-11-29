@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../features/auth/login_screen.dart';
+import '../features/auth/sign_up_screen.dart';
 import '../features/clinics/clinic_detail_screen.dart';
 import '../features/health/health_upload_screen.dart';
 import '../features/home/home_screen.dart';
@@ -13,16 +14,26 @@ import '../features/matching/match_screen.dart';
 import '../features/pets/my_pets_screen.dart';
 import '../features/pets/pet_detail_screen.dart';
 import '../features/pets/pet_form_screen.dart';
+import '../features/profile/people_lists.dart';
+import '../features/profile/profile_edit_screen.dart';
 import '../features/profile/profile_screen.dart';
 import '../features/shell/app_shell.dart';
 import '../features/transfer/transfer_screen.dart';
+import '../features/vet/clinic_edit_screen.dart';
+import '../features/vet/record_box.dart';
+import '../features/vet/record_detail_screen.dart';
+import '../features/vet/vet_records_screen.dart';
 import '../providers/repository_providers.dart';
 
 const loginPath = '/giris';
+const signUpPath = '/kayit';
 const homePath = '/';
 const petsPath = '/hayvanlarim';
 const matchPath = '/eslesme';
 const profilePath = '/profil';
+const profileEditPath = '$profilePath/duzenle';
+const blockedPath = '$profilePath/engellenenler';
+const spamPath = '$profilePath/spam';
 const clinicPathPrefix = '/klinik/';
 String clinicPath(String clinicId) => '$clinicPathPrefix$clinicId';
 String petPath(String petId) => '$petsPath/$petId';
@@ -35,6 +46,10 @@ String incomingPath(String myPetId) => '$matchPath/$myPetId/gelen';
 String outgoingPath(String myPetId) => '$matchPath/$myPetId/gonderilen';
 String matchProfilePath(String myPetId, String otherPetId) =>
     '$matchPath/$myPetId/hayvan/$otherPetId';
+const clinicEditPath = '$profilePath/klinik';
+String vetRecordsPath(RecordBox box) => '/belgeler/${box.slug}';
+String vetRecordPath(RecordBox box, String recordId) =>
+    '/belgeler/${box.slug}/$recordId';
 
 /// Sends signed-out users to the login screen and signed-in users away from it.
 ///
@@ -59,12 +74,14 @@ GoRouter buildRouter(Ref ref, {WidgetBuilder? placeholderHome}) {
     refreshListenable: auth,
     redirect: (context, state) {
       final signedIn = auth.value != null;
-      final onLogin = state.matchedLocation == loginPath;
-      if (!signedIn) return onLogin ? null : loginPath;
-      return onLogin ? homePath : null;
+      final onAuthPage = state.matchedLocation == loginPath ||
+          state.matchedLocation == signUpPath;
+      if (!signedIn) return onAuthPage ? null : loginPath;
+      return onAuthPage ? homePath : null;
     },
     routes: [
       GoRoute(path: loginPath, builder: (_, _) => const LoginScreen()),
+      GoRoute(path: signUpPath, builder: (_, _) => const SignUpScreen()),
       ShellRoute(
         builder: (_, _, child) => AppShell(child: child),
         routes: [
@@ -143,7 +160,31 @@ GoRouter buildRouter(Ref ref, {WidgetBuilder? placeholderHome}) {
               ),
             ],
           ),
-          GoRoute(path: profilePath, builder: (_, _) => const ProfileScreen()),
+          GoRoute(
+            path: profilePath,
+            builder: (_, _) => const ProfileScreen(),
+            routes: [
+              GoRoute(path: 'duzenle', builder: (_, _) => const ProfileEditScreen()),
+              GoRoute(path: 'engellenenler', builder: (_, _) => const BlockedScreen()),
+              GoRoute(path: 'spam', builder: (_, _) => const SpamScreen()),
+              GoRoute(path: 'klinik', builder: (_, _) => const ClinicEditScreen()),
+            ],
+          ),
+          // Vet only: the three boxes on the vet's home page.
+          GoRoute(
+            path: '/belgeler/:box',
+            builder: (_, state) => VetRecordsScreen(
+              box: RecordBox.fromSlug(state.pathParameters['box']!),
+            ),
+            routes: [
+              GoRoute(
+                path: ':id',
+                builder: (_, state) => RecordDetailScreen(
+                  recordId: state.pathParameters['id']!,
+                ),
+              ),
+            ],
+          ),
         ],
       ),
     ],

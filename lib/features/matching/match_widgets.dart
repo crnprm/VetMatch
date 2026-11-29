@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../core/age.dart';
+import '../../data/models/contact.dart';
 import '../../data/models/match_request.dart';
 import '../../data/models/pet.dart';
 import '../../data/repositories/repository_exception.dart';
@@ -259,7 +260,8 @@ class _RequestActionsState extends ConsumerState<RequestActions> {
   }
 }
 
-/// Phone with call and WhatsApp buttons; visible only after acceptance.
+/// Phone, address, and call and WhatsApp buttons; visible only after
+/// acceptance.
 class ContactRow extends ConsumerWidget {
   const ContactRow({super.key, required this.uid});
 
@@ -267,11 +269,12 @@ class ContactRow extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    return switch (ref.watch(phoneProvider(uid))) {
-      AsyncData(value: final phone?) => Column(
+    return switch (ref.watch(contactProvider(uid))) {
+      AsyncData(value: Contact(:final phone, :final address)) => Column(
           crossAxisAlignment: .stretch,
           children: [
             Text('Telefon: $phone'),
+            if (address != null) Text('Adres: $address'),
             const SizedBox(height: 8),
             Row(
               children: [

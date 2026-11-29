@@ -20,11 +20,13 @@ Bu dosya, proje raporundaki (README) kararların koda dökülme sırasını tan�
 
 | Yol | Alanlar | Not |
 |---|---|---|
-| `users/{uid}` | `role` (`owner`/`vet`), `name`, `clinicId?`, `shareCode` | İstemci yalnızca `role: owner` ile oluşturabilir. `shareCode`: profilde gösterilen kısa kod (ör. `VM-4K7Q`); devirde alıcı bu kodla bulunur |
-| `users/{uid}/private/contact` | `phone` | Sahibi okur; başkası sadece ikisi arasında bir `contactShares` belgesi varsa okur |
+| `users/{uid}` | `role` (`owner`/`vet`), `name`, `clinicId?`, `shareCode`, `city?`, `district?` | İstemci yalnızca `role: owner` ile oluşturabilir. `shareCode`: profilde gösterilen kısa kod (ör. `VM-4K7Q`); devirde alıcı bu kodla bulunur. `city` / `district`: il ve ilçe, herkese açık (adayları konuma göre süzmek için). Sahibi `name`, `city`, `district` alanlarını güncelleyebilir; `role`, `shareCode`, `clinicId` değiştirilemez |
+| `users/{uid}/private/contact` | `phone`, `address?` | Sahibi okur ve yazar; başkası sadece ikisi arasında bir `contactShares` belgesi varsa okur. `address`: isteğe bağlı açık adres, telefonla aynı gizlilikte |
+| `userPhotos/{uid}` | `imageBase64` | Profil fotoğrafı (sıkıştırılmış JPEG, `petPhotos` ile aynı yöntem). Oturum açmış herkes okur; sadece `uid` sahibi yazar |
 | `users/{uid}/private/blocks` | `userIds[]` | Sadece sahibi okur/yazar. Kurallar `get()` ile okuyup engellenen kişinin istek oluşturmasını reddeder |
 | `contactShares/{uidA}_{uidB}` | `userIds[]`, `matchRequestId`, `createdAt` | ID: iki uid alfabetik sırayla. İstek kabul edilirken aynı batch'te oluşturulur (kural `getAfter` ile isteğin `accepted` olduğunu doğrular); engellemede silinir. Kullanıcı çifti başına tek belge |
-| `clinics/{clinicId}` | `name`, `location` (GeoPoint), `species[]`, `capabilities[]`, `address`, `phone`, `workingHours[]`, `googleRating` | Sadece seed script yazar. `workingHours`: ekranda gösterilen satırlar (ör. `Pazartesi–Cuma: 09:00–19:00`). `googleRating`: kurgusal demo puanı (0–5), Google'dan çekilmez, uygulama içi yorumlardan bağımsızdır |
+| `clinics/{clinicId}` | `name`, `location` (GeoPoint), `species[]`, `capabilities[]`, `address`, `phone`, `workingHours[]`, `googleRating` | Seed script oluşturur. O kliniğe bağlı veteriner (`users/{uid}.clinicId`) sadece `address`, `phone`, `workingHours` alanlarını güncelleyebilir. `workingHours`: ekranda gösterilen satırlar (ör. `Pazartesi–Cuma: 09:00–19:00`). `googleRating`: kurgusal demo puanı (0–5), Google'dan çekilmez, uygulama içi yorumlardan bağımsızdır |
+| `clinicPhotos/{clinicId}` | `imageBase64` | Klinik fotoğrafı (sıkıştırılmış JPEG, `petPhotos` ile aynı yöntem). Oturum açmış herkes okur; sadece o kliniğe bağlı veteriner yazar |
 | `clinics/{clinicId}/reviews/{uid}` | `rating`, `comment`, `authorName`, `createdAt` | Belge ID'si = yazarın uid'si → kullanıcı başına tek yorum |
 | `pets/{petId}` | `ownerId`, `name`, `species`, `breed`, `sex`, `birthDate`, `neutered`, `chipNo`, `active` | Silinmez, `active: false` yapılır |
 | `petPhotos/{petId}` | `imageBase64` | Hayvanın fotoğrafı (sıkıştırılmış JPEG, ADR-001'deki yöntemle). `pets` belgesinden ayrı, aday listeleri küçük kalsın diye. Oturum açmış herkes okur; sadece `pets/{petId}.ownerId` yazar (kural `get()` ile kontrol eder). Sahiplik bu belgede tutulmadığı için devirde güncellenmesi gerekmez |

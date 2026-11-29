@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -5,6 +7,11 @@ import 'package:material_ui/material_ui.dart';
 import '../../core/router.dart';
 import '../../data/models/app_user.dart';
 import '../../providers/session_providers.dart';
+import '../auth/auth_background.dart';
+import '../auth/vet_match_logo.dart';
+import '../../providers/vet_providers.dart';
+import '../profile/user_avatar.dart';
+import '../vet/record_box.dart';
 
 /// Frame around every signed-in page: back on the top left, notifications
 /// and profile on the top right,
@@ -32,17 +39,40 @@ class AppShell extends ConsumerWidget {
       appBar: AppBar(
         automaticallyImplyLeading: false,
         leading: location == homePath ? null : const _BackButton(),
-        title: const Text('VetMatch'),
+        // Same heart-paw as the login logo, in the app bar's white.
+        title: Row(
+          mainAxisSize: .min,
+          children: [
+            // Heavy italic like the login logo.
+            const Text(
+              'VetMatch',
+              style: TextStyle(
+                fontSize: 24,
+                fontWeight: FontWeight.w900,
+                fontStyle: FontStyle.italic,
+                letterSpacing: -0.7,
+              ),
+            ),
+            const SizedBox(width: 6),
+            Transform.rotate(
+              angle: 20 * math.pi / 180,
+              child: const HeartPaw(size: 22, color: Colors.white),
+            ),
+          ],
+        ),
         centerTitle: true,
         actions: [
-          const _NotificationsButton(),
+          _NotificationsButton(isVet: user?.role == UserRole.vet),
           Padding(
             padding: const EdgeInsets.only(right: 8),
             child: _ProfileButton(user: user),
           ),
         ],
       ),
-      body: child,
+      body: Stack(
+        fit: StackFit.expand,
+        children: [const PawHeartPattern(), child],
+      ),
       bottomNavigationBar: isOwner ? _BottomBar(location: location) : null,
     );
   }
@@ -64,11 +94,26 @@ class _BackButton extends StatelessWidget {
   }
 }
 
-class _NotificationsButton extends StatelessWidget {
-  const _NotificationsButton();
+/// For a vet: the number of pending records, opening that list.
+class _NotificationsButton extends ConsumerWidget {
+  const _NotificationsButton({required this.isVet});
+
+  final bool isVet;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    if (isVet) {
+      final pending = ref.watch(vetPendingProvider).length;
+      return IconButton(
+        tooltip: 'Bekleyen belgeler',
+        onPressed: () => context.push(vetRecordsPath(RecordBox.pending)),
+        icon: Badge(
+          isLabelVisible: pending > 0,
+          label: Text('$pending'),
+          child: const Icon(Icons.notifications_outlined),
+        ),
+      );
+    }
     return PopupMenuButton<void>(
       tooltip: 'Bildirimler',
       icon: const Icon(Icons.notifications_outlined),
@@ -86,17 +131,13 @@ class _ProfileButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final name = user?.name.trim() ?? '';
     return IconButton(
       tooltip: 'Profil',
       // Pushed so the back button returns to the page it was opened from.
       onPressed: () => context.push(profilePath),
-      icon: CircleAvatar(
-        radius: 16,
-        child: name.isEmpty
-            ? const Icon(Icons.person, size: 18)
-            : Text(name.characters.first.toUpperCase()),
-      ),
+      icon: user == null
+          ? const CircleAvatar(radius: 16, child: Icon(Icons.person, size: 18))
+          : UserAvatar(uid: user!.id, radius: 16),
     );
   }
 }

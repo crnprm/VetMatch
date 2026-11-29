@@ -7,6 +7,9 @@ abstract interface class HealthRepository {
 
   Stream<List<HealthRecord>> watchPendingRecordsOfVet(String vetId);
 
+  /// Every record sent to the vet, in any status.
+  Stream<List<HealthRecord>> watchRecordsOfVet(String vetId);
+
   Future<List<BreedRule>> getBreedRules();
 
   /// Writes `healthRecords/{id}` (pending) and `healthDocuments/{id}` in one

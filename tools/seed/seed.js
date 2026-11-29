@@ -50,8 +50,12 @@ const accounts = [
   ['owner1', 'sahip1@vetmatch.test', { role: 'owner', name: 'Ayşe Yılmaz', shareCode: 'VM-A1B2', city: 'Malatya', district: 'Battalgazi' }, '+905550000001', 'Çavuşoğlu Mah. Örnek Sok. No: 5, Battalgazi / Malatya'],
   ['owner2', 'sahip2@vetmatch.test', { role: 'owner', name: 'Mehmet Öz', shareCode: 'VM-C3D4', city: 'Malatya', district: 'Yeşilyurt' }, '+905550000002'],
   ['owner3', 'sahip3@vetmatch.test', { role: 'owner', name: 'Zeynep Ak', shareCode: 'VM-E5F6', city: 'Elazığ', district: 'Merkez' }, '+905550000003'],
+  ['owner4', 'sahip4@vetmatch.test', { role: 'owner', name: 'Elif Arslan', shareCode: 'VM-G7H8', city: 'Malatya', district: 'Yeşilyurt' }, '+905550000004'],
+  ['owner5', 'sahip5@vetmatch.test', { role: 'owner', name: 'Burak Çelik', shareCode: 'VM-J9K2', city: 'Malatya', district: 'Battalgazi' }, '+905550000005'],
+  ['owner6', 'sahip6@vetmatch.test', { role: 'owner', name: 'Selin Koç', shareCode: 'VM-L3M4', city: 'Elazığ', district: 'Merkez' }, '+905550000006'],
   ['vet1', 'vet1@vetmatch.test', { role: 'vet', name: 'Dr. Ece Kaya', shareCode: 'VM-V1V1', clinicId: 'clinic1' }, '+905550000011'],
   ['vet2', 'vet2@vetmatch.test', { role: 'vet', name: 'Dr. Can Demir', shareCode: 'VM-V2V2', clinicId: 'clinic2' }, '+905550000012'],
+  ['vet3', 'vet3@vetmatch.test', { role: 'vet', name: 'Dr. Deniz Yıldız', shareCode: 'VM-V3V3', clinicId: 'clinic4' }, '+905550000013'],
 ];
 
 const clinic = (name, lat, lng, species, capabilities, address, phone, workingHours, googleRating) => ({
@@ -67,7 +71,7 @@ const clinics = {
     'Fırat Mah. Turgut Özal Bulvarı No: 48, Yeşilyurt / Malatya', '0422 000 00 02', ['Her gün: 7/24 açık'], 4.3),
   clinic3: clinic('Patiler Veteriner Polikliniği', 38.3682, 38.3101, ['cat'], ['ultrasound'],
     'Çarmuzu Mah. Patiler Sok. No: 5, Battalgazi / Malatya', '0422 000 00 03', ['Pazartesi–Cumartesi: 09:30–18:30', 'Pazar: Kapalı'], 4.9),
-  clinic4: clinic('Beydağı Egzotik Hayvan Kliniği', 38.3297, 38.3418, ['cat', 'dog'], ['exotic', 'xray'],
+  clinic4: clinic('Beydağı Egzotik Hayvan Kliniği', 38.3297, 38.3418, ['cat', 'dog', 'rabbit', 'bird', 'fish'], ['exotic', 'xray'],
     'Beydağı Cad. No: 77, Yeşilyurt / Malatya', '0422 000 00 04', ['Pazartesi–Cuma: 10:00–20:00', 'Cumartesi–Pazar: 11:00–17:00'], 4.1),
   clinic5: clinic('Kernek Veteriner Kliniği', 38.3610, 38.3240, ['cat', 'dog'], ['echocardiography', 'xray', 'surgery'],
     'Kernek Mah. Sevgi Sok. No: 9, Battalgazi / Malatya', '0422 000 00 05', weekdays, 4.5),
@@ -75,7 +79,7 @@ const clinics = {
     'İnönü Cad. No: 140, Yeşilyurt / Malatya', '0422 000 00 06', weekdays, 3.9),
   clinic7: clinic('Dilek Veteriner Polikliniği', 38.3725, 38.3480, ['dog'], ['xray', 'surgery'],
     'Dilek Mah. Bahar Sok. No: 3, Battalgazi / Malatya', '0422 000 00 07', ['Pazartesi–Cumartesi: 09:00–18:00', 'Pazar: Kapalı'], 4.2),
-  clinic8: clinic('Yeşilyurt Hayvan Sağlığı Merkezi', 38.2995, 38.2470, ['cat', 'dog'], ['emergency_24h', 'xray', 'ultrasound'],
+  clinic8: clinic('Yeşilyurt Hayvan Sağlığı Merkezi', 38.2995, 38.2470, ['cat', 'dog', 'rabbit'], ['emergency_24h', 'xray', 'ultrasound'],
     'Cumhuriyet Mah. Çınar Cad. No: 21, Yeşilyurt / Malatya', '0422 000 00 08', ['Her gün: 7/24 açık'], 4.6),
   clinic9: clinic('Battalgazi Kedi Kliniği', 38.4010, 38.3620, ['cat'], ['echocardiography', 'ultrasound'],
     'Hıdırlık Mah. Kayısı Sok. No: 14, Battalgazi / Malatya', '0422 000 00 09', weekdays, 4.8),
@@ -83,7 +87,7 @@ const clinics = {
     'Turgut Özal Bulvarı No: 210, Yeşilyurt / Malatya', '0422 000 00 10', ['Pazartesi–Cuma: 08:30–18:30', 'Cumartesi: 09:00–14:00', 'Pazar: Kapalı'], 4.0),
   clinic11: clinic('Paşaköşkü Veteriner Kliniği', 38.3580, 38.3010, ['cat', 'dog'], ['ultrasound'],
     'Paşaköşkü Mah. Lale Sok. No: 7, Yeşilyurt / Malatya', '0422 000 00 11', weekdays, 3.7),
-  clinic12: clinic('Malatya Egzotik ve Kuş Kliniği', 38.3390, 38.3240, ['cat', 'dog'], ['exotic'],
+  clinic12: clinic('Malatya Egzotik ve Kuş Kliniği', 38.3390, 38.3240, ['rabbit', 'bird', 'fish'], ['exotic'],
     'Saray Mah. Kuşluk Sok. No: 2, Battalgazi / Malatya', '0422 000 00 12', ['Salı–Cumartesi: 10:00–18:00', 'Pazar–Pazartesi: Kapalı'], 4.4),
 };
 
@@ -95,6 +99,13 @@ const breedRules = {
     requiredTests: [{ testType: 'hip_elbow', validityMonths: 96 }, { testType: 'eye_exam', validityMonths: 12 }],
     minAgeMonths: 24, maxAgeMonths: 96,
   },
+  british_shorthair: {
+    species: 'cat', breed: 'British Shorthair',
+    // A DNA test is done once.
+    requiredTests: [{ testType: 'hcm_echo', validityMonths: 12 }, { testType: 'pkd_dna', validityMonths: 240 }],
+    minAgeMonths: 12, maxAgeMonths: 84,
+  },
+  holland_lop: { species: 'rabbit', breed: 'Hollanda Lop', requiredTests: [{ testType: 'dental_exam', validityMonths: 12 }], minAgeMonths: 6, maxAgeMonths: 36 },
 };
 
 const pet = (ownerId, name, species, breed, sex, birthDate, neutered, chipNo) =>
@@ -105,6 +116,14 @@ const pets = {
   pet4: pet('owner1', 'Zeytin', 'cat', 'mixed', 'male', new Date(y - 1, 4, 20), true, '900000000000004'),
   pet2: pet('owner2', 'Duman', 'cat', 'sphynx', 'male', new Date(y - 3, 5, 15), false, '900000000000002'),
   pet3: pet('owner3', 'Altın', 'dog', 'golden_retriever', 'female', new Date(y - 4, 0, 10), false, '900000000000003'),
+  // Added for trying the new species and breeds.
+  pet5: pet('owner4', 'Karamel', 'cat', 'british_shorthair', 'female', new Date(y - 2, 7, 12), false, '900000000000005'),
+  pet6: pet('owner4', 'Limon', 'bird', 'budgerigar', 'male', new Date(y - 1, 3, 3), false, ''),
+  pet11: pet('owner4', 'Fındık', 'rabbit', 'holland_lop', 'male', daysAgo(540), false, '900000000000011'),
+  pet7: pet('owner5', 'Paşa', 'cat', 'british_shorthair', 'male', new Date(y - 3, 9, 1), false, '900000000000007'),
+  pet8: pet('owner5', 'Odin', 'dog', 'golden_retriever', 'male', new Date(y - 3, 1, 25), false, '900000000000008'),
+  pet9: pet('owner6', 'Pofuduk', 'rabbit', 'holland_lop', 'female', daysAgo(430), false, '900000000000009'),
+  pet10: pet('owner6', 'Mercan', 'fish', 'clownfish', 'female', daysAgo(300), false, ''),
 };
 
 function approved(petId, ownerId, testType, vetId, clinicId, months) {
@@ -121,6 +140,14 @@ const records = {
   record2: approved('pet2', 'owner2', 'hcm_echo', 'vet1', 'clinic1', 12),
   record3: approved('pet3', 'owner3', 'hip_elbow', 'vet2', 'clinic2', 96),
   record4: { petId: 'pet3', ownerId: 'owner3', testType: 'eye_exam', vetId: 'vet2', clinicId: 'clinic2', status: 'pending', createdAt: ts(daysAgo(1)) },
+  record5: approved('pet5', 'owner4', 'hcm_echo', 'vet1', 'clinic1', 12),
+  record6: approved('pet5', 'owner4', 'pkd_dna', 'vet1', 'clinic1', 240),
+  record7: approved('pet7', 'owner5', 'hcm_echo', 'vet1', 'clinic1', 12),
+  record8: { petId: 'pet7', ownerId: 'owner5', testType: 'pkd_dna', vetId: 'vet1', clinicId: 'clinic1', status: 'pending', createdAt: ts(hoursAgo(20)) },
+  record9: approved('pet8', 'owner5', 'hip_elbow', 'vet2', 'clinic2', 96),
+  record10: approved('pet8', 'owner5', 'eye_exam', 'vet2', 'clinic2', 12),
+  record11: approved('pet9', 'owner6', 'dental_exam', 'vet3', 'clinic4', 12),
+  record12: approved('pet11', 'owner4', 'dental_exam', 'vet3', 'clinic4', 12),
 };
 
 async function main() {

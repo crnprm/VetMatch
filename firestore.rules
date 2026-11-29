@@ -206,7 +206,7 @@ service cloud.firestore {
         return data().keys().hasOnly(['ownerId', 'name', 'species', 'breed', 'sex',
             'birthDate', 'neutered', 'chipNo', 'active'])
           && data().name is string && data().name.size() > 0
-          && data().species in ['cat', 'dog']
+          && data().species in ['cat', 'dog', 'rabbit', 'bird', 'fish']
           && data().breed is string
           && data().sex in ['male', 'female']
           && data().birthDate is timestamp

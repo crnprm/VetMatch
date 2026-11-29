@@ -1,1 +1,1 @@
-enum Species { cat, dog }
+enum Species { cat, dog, rabbit, bird, fish }

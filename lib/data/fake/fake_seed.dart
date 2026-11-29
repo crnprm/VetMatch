@@ -25,8 +25,13 @@ const _tinyImage =
 /// - sahip1@vetmatch.test  Ayşe   (Sfenks Pamuk, eligible; incoming request)
 /// - sahip2@vetmatch.test  Mehmet (Sfenks Duman, eligible; sent the request)
 /// - sahip3@vetmatch.test  Zeynep (Golden Altın, one pending test; in Ayşe's spam box)
-/// - vet1@vetmatch.test    Dr. Ece Kaya  (Kayısı Veteriner Kliniği)
-/// - vet2@vetmatch.test    Dr. Can Demir (Fırat Hayvan Hastanesi)
+/// - sahip4@vetmatch.test  Elif   (British Karamel, eligible; budgie Limon;
+///                                 Hollanda Lop Fındık, eligible)
+/// - sahip5@vetmatch.test  Burak  (British Paşa, PKD1 test pending; Golden Odin, eligible)
+/// - sahip6@vetmatch.test  Selin  (Hollanda Lop Pofuduk, eligible; clownfish Mercan)
+/// - vet1@vetmatch.test    Dr. Ece Kaya     (Kayısı Veteriner Kliniği)
+/// - vet2@vetmatch.test    Dr. Can Demir    (Fırat Hayvan Hastanesi)
+/// - vet3@vetmatch.test    Dr. Deniz Yıldız (Beydağı Egzotik Hayvan Kliniği)
 FakeStore seedFakeStore({DateTime? now}) {
   final t = now ?? DateTime.now();
   final s = FakeStore();
@@ -46,6 +51,15 @@ FakeStore seedFakeStore({DateTime? now}) {
   account('sahip3@vetmatch.test',
       const AppUser(id: 'owner3', role: UserRole.owner, name: 'Zeynep Ak', shareCode: 'VM-E5F6', city: 'Elazığ', district: 'Merkez'),
       '+905550000003');
+  account('sahip4@vetmatch.test',
+      const AppUser(id: 'owner4', role: UserRole.owner, name: 'Elif Arslan', shareCode: 'VM-G7H8', city: 'Malatya', district: 'Yeşilyurt'),
+      '+905550000004');
+  account('sahip5@vetmatch.test',
+      const AppUser(id: 'owner5', role: UserRole.owner, name: 'Burak Çelik', shareCode: 'VM-J9K2', city: 'Malatya', district: 'Battalgazi'),
+      '+905550000005');
+  account('sahip6@vetmatch.test',
+      const AppUser(id: 'owner6', role: UserRole.owner, name: 'Selin Koç', shareCode: 'VM-L3M4', city: 'Elazığ', district: 'Merkez'),
+      '+905550000006');
   s.addresses['owner1'] = 'Çavuşoğlu Mah. Örnek Sok. No: 5, Battalgazi / Malatya';
   account('vet1@vetmatch.test',
       const AppUser(id: 'vet1', role: UserRole.vet, name: 'Dr. Ece Kaya', shareCode: 'VM-V1V1', clinicId: 'clinic1'),
@@ -53,6 +67,9 @@ FakeStore seedFakeStore({DateTime? now}) {
   account('vet2@vetmatch.test',
       const AppUser(id: 'vet2', role: UserRole.vet, name: 'Dr. Can Demir', shareCode: 'VM-V2V2', clinicId: 'clinic2'),
       '+905550000012');
+  account('vet3@vetmatch.test',
+      const AppUser(id: 'vet3', role: UserRole.vet, name: 'Dr. Deniz Yıldız', shareCode: 'VM-V3V3', clinicId: 'clinic4'),
+      '+905550000013');
 
   for (final c in [
     const Clinic(
@@ -96,7 +113,7 @@ FakeStore seedFakeStore({DateTime? now}) {
       id: 'clinic4',
       name: 'Beydağı Egzotik Hayvan Kliniği',
       location: LatLng(38.3297, 38.3418),
-      species: [Species.cat, Species.dog],
+      species: [Species.cat, Species.dog, Species.rabbit, Species.bird, Species.fish],
       capabilities: ['exotic', 'xray'],
       address: 'Beydağı Cad. No: 77, Yeşilyurt / Malatya',
       phone: '0422 000 00 04',
@@ -140,6 +157,26 @@ FakeStore seedFakeStore({DateTime? now}) {
     ],
     minAgeMonths: 24,
     maxAgeMonths: 96,
+  );
+  s.breedRules['british_shorthair'] = const BreedRule(
+    id: 'british_shorthair',
+    species: Species.cat,
+    breed: 'British Shorthair',
+    requiredTests: [
+      RequiredTest(testType: 'hcm_echo', validityMonths: 12),
+      // A DNA test is done once.
+      RequiredTest(testType: 'pkd_dna', validityMonths: 240),
+    ],
+    minAgeMonths: 12,
+    maxAgeMonths: 84,
+  );
+  s.breedRules['holland_lop'] = const BreedRule(
+    id: 'holland_lop',
+    species: Species.rabbit,
+    breed: 'Hollanda Lop',
+    requiredTests: [RequiredTest(testType: 'dental_exam', validityMonths: 12)],
+    minAgeMonths: 6,
+    maxAgeMonths: 36,
   );
 
   for (final p in [
@@ -192,6 +229,91 @@ FakeStore seedFakeStore({DateTime? now}) {
       chipNo: '900000000000003',
       active: true,
     ),
+    // Added for trying the new species and breeds.
+    Pet(
+      id: 'pet5',
+      ownerId: 'owner4',
+      name: 'Karamel',
+      species: Species.cat,
+      breed: 'british_shorthair',
+      sex: Sex.female,
+      birthDate: DateTime(t.year - 2, 8, 12),
+      neutered: false,
+      chipNo: '900000000000005',
+      active: true,
+    ),
+    Pet(
+      id: 'pet6',
+      ownerId: 'owner4',
+      name: 'Limon',
+      species: Species.bird,
+      breed: 'budgerigar',
+      sex: Sex.male,
+      birthDate: DateTime(t.year - 1, 4, 3),
+      neutered: false,
+      chipNo: '',
+      active: true,
+    ),
+    Pet(
+      id: 'pet11',
+      ownerId: 'owner4',
+      name: 'Fındık',
+      species: Species.rabbit,
+      breed: 'holland_lop',
+      sex: Sex.male,
+      birthDate: t.subtract(const Duration(days: 540)),
+      neutered: false,
+      chipNo: '900000000000011',
+      active: true,
+    ),
+    Pet(
+      id: 'pet7',
+      ownerId: 'owner5',
+      name: 'Paşa',
+      species: Species.cat,
+      breed: 'british_shorthair',
+      sex: Sex.male,
+      birthDate: DateTime(t.year - 3, 10, 1),
+      neutered: false,
+      chipNo: '900000000000007',
+      active: true,
+    ),
+    Pet(
+      id: 'pet8',
+      ownerId: 'owner5',
+      name: 'Odin',
+      species: Species.dog,
+      breed: 'golden_retriever',
+      sex: Sex.male,
+      birthDate: DateTime(t.year - 3, 2, 25),
+      neutered: false,
+      chipNo: '900000000000008',
+      active: true,
+    ),
+    Pet(
+      id: 'pet9',
+      ownerId: 'owner6',
+      name: 'Pofuduk',
+      species: Species.rabbit,
+      breed: 'holland_lop',
+      sex: Sex.female,
+      birthDate: t.subtract(const Duration(days: 430)),
+      neutered: false,
+      chipNo: '900000000000009',
+      active: true,
+    ),
+    Pet(
+      id: 'pet10',
+      ownerId: 'owner6',
+      name: 'Mercan',
+      species: Species.fish,
+      breed: 'clownfish',
+      sex: Sex.female,
+      birthDate: t.subtract(const Duration(days: 300)),
+      neutered: false,
+      chipNo: '',
+      active: true,
+    ),
   ]) {
     s.pets[p.id] = p;
   }
@@ -237,6 +359,23 @@ FakeStore seedFakeStore({DateTime? now}) {
     status: HealthStatus.pending,
     createdAt: t.subtract(const Duration(days: 1)),
   ));
+  record(approved('record5', 'pet5', 'owner4', 'hcm_echo', 'vet1', 'clinic1', 12));
+  record(approved('record6', 'pet5', 'owner4', 'pkd_dna', 'vet1', 'clinic1', 240));
+  record(approved('record7', 'pet7', 'owner5', 'hcm_echo', 'vet1', 'clinic1', 12));
+  record(HealthRecord(
+    id: 'record8',
+    petId: 'pet7',
+    ownerId: 'owner5',
+    testType: 'pkd_dna',
+    vetId: 'vet1',
+    clinicId: 'clinic1',
+    status: HealthStatus.pending,
+    createdAt: t.subtract(const Duration(hours: 20)),
+  ));
+  record(approved('record9', 'pet8', 'owner5', 'hip_elbow', 'vet2', 'clinic2', 96));
+  record(approved('record10', 'pet8', 'owner5', 'eye_exam', 'vet2', 'clinic2', 12));
+  record(approved('record11', 'pet9', 'owner6', 'dental_exam', 'vet3', 'clinic4', 12));
+  record(approved('record12', 'pet11', 'owner4', 'dental_exam', 'vet3', 'clinic4', 12));
 
   final sent = t.subtract(const Duration(hours: 5));
   final request = MatchRequest(

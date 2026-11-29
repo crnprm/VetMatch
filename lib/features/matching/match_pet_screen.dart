@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../core/date_format.dart';
 import '../../core/router.dart';
 import '../../data/models/match_request.dart';
+import '../../data/models/pet.dart';
 import '../../domain/eligibility.dart';
 import '../../providers/match_providers.dart';
 import '../../providers/pet_providers.dart';
@@ -111,7 +112,7 @@ class MatchPetScreen extends ConsumerWidget {
         ),
         Expanded(
           child: problems != null && problems.isNotEmpty && pet != null
-              ? _NotEligible(petName: pet.name, problems: problems)
+              ? _NotEligible(pet: pet, problems: problems)
               : candidates.isEmpty
               ? Center(
                   child: Padding(
@@ -165,15 +166,19 @@ class MatchPetScreen extends ConsumerWidget {
 
 /// Tells the owner why their pet gets no candidates.
 class _NotEligible extends StatelessWidget {
-  const _NotEligible({required this.petName, required this.problems});
+  const _NotEligible({required this.pet, required this.problems});
 
-  final String petName;
+  final Pet pet;
   final List<EligibilityProblem> problems;
 
   static String _age(int months) =>
       months % 12 == 0 ? '${months ~/ 12} yaşında' : '$months aylık';
 
-  static String _text(EligibilityProblem p) => switch (p) {
+  String _text(EligibilityProblem p) => switch (p) {
+    NoBreedRule() when pet.breed == 'mixed' =>
+      'Melez hayvanlar eşleştirmeye kapalı',
+    NoBreedRule() when noChipSpecies.contains(pet.species) =>
+      '${breedLabel(pet.breed)} eşleştirmeye kapalı',
     NoBreedRule() => 'Bu ırk için eşleştirme kuralı yok',
     Neutered() => 'Kısırlaştırılmış',
     TooYoung(:final minAgeMonths) =>
@@ -194,7 +199,7 @@ class _NotEligible extends StatelessWidget {
       padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
       children: [
         Text(
-          '$petName şu an eşleşmeye uygun değil:',
+          '${pet.name} şu an eşleşmeye uygun değil:',
           style: theme.textTheme.titleSmall,
         ),
         const SizedBox(height: 8),

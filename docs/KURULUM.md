@@ -64,8 +64,12 @@ Uygulama bellekte tutulan kurgusal veriyle açılır, Firebase'e bağlanmaz; uyg
 | `sahip1@vetmatch.test` | Ayşe (sahip) | Sfenks Pamuk, uygun; gelen bir eşleşme isteği var; spam kutusunda bir kişi var |
 | `sahip2@vetmatch.test` | Mehmet (sahip) | Sfenks Duman, uygun; Pamuk'a istek göndermiş |
 | `sahip3@vetmatch.test` | Zeynep (sahip) | Golden Retriever Altın; göz muayenesi onay bekliyor |
-| `vet1@vetmatch.test` | Dr. Ece Kaya (veteriner) | Kayısı Veteriner Kliniği |
+| `sahip4@vetmatch.test` | Elif (sahip) | British Shorthair Karamel, uygun; muhabbet kuşu Limon; Hollanda Lop Fındık, uygun |
+| `sahip5@vetmatch.test` | Burak (sahip) | British Shorthair Paşa, PKD1 testi onay bekliyor; Golden Retriever Odin, uygun |
+| `sahip6@vetmatch.test` | Selin (sahip) | Hollanda Lop Pofuduk, uygun (Fındık'la eşleşebilir); palyaço balığı Mercan |
+| `vet1@vetmatch.test` | Dr. Ece Kaya (veteriner) | Kayısı Veteriner Kliniği; Paşa'nın PKD1 testi onay bekliyor |
 | `vet2@vetmatch.test` | Dr. Can Demir (veteriner) | Fırat Hayvan Hastanesi; bekleyen bir belgesi var |
+| `vet3@vetmatch.test` | Dr. Deniz Yıldız (veteriner) | Beydağı Egzotik Hayvan Kliniği |
 
 Veri `lib/data/fake/fake_seed.dart` dosyasında.
 

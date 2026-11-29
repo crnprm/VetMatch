@@ -41,6 +41,13 @@ describe('pets', () => {
     await assertFails(setDoc(doc(db('alice'), 'pets/p11'), pet('alice', { active: false })));
   });
 
+  test('rabbits, birds and fish can be added; unknown species cannot', async () => {
+    await assertSucceeds(setDoc(doc(db('alice'), 'pets/p12'), pet('alice', { species: 'rabbit', breed: 'holland_lop' })));
+    await assertSucceeds(setDoc(doc(db('alice'), 'pets/p13'), pet('alice', { species: 'bird', breed: 'budgerigar', chipNo: '' })));
+    await assertSucceeds(setDoc(doc(db('alice'), 'pets/p14'), pet('alice', { species: 'fish', breed: 'clownfish', chipNo: '' })));
+    await assertFails(setDoc(doc(db('alice'), 'pets/p15'), pet('alice', { species: 'hamster', breed: 'mixed' })));
+  });
+
   test('only the owner updates; ownerId cannot be changed directly', async () => {
     await assertSucceeds(updateDoc(doc(db('alice'), 'pets/petA'), { active: false }));
     await assertFails(updateDoc(doc(db('bob'), 'pets/petA'), { name: 'X' }));

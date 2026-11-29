@@ -6,7 +6,10 @@ import '../../core/router.dart';
 import '../../data/models/match_request.dart';
 import '../../providers/match_providers.dart';
 import '../../providers/pet_providers.dart';
+import '../../providers/transfer_providers.dart';
 import '../pets/pet_avatar.dart';
+import 'location_filter.dart';
+import 'location_filter_sheet.dart';
 import 'match_widgets.dart';
 
 /// Matching for one of your pets: its request buttons stay on top, the
@@ -19,7 +22,11 @@ class MatchPetScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final theme = Theme.of(context);
-    final pet = ref.watch(myPetsProvider).value?.where((p) => p.id == petId).firstOrNull;
+    final pet = ref
+        .watch(myPetsProvider)
+        .value
+        ?.where((p) => p.id == petId)
+        .firstOrNull;
     final incoming = ref.watch(incomingRequestsProvider).value ?? const [];
     final outgoing = ref.watch(outgoingRequestsProvider).value ?? const [];
     final waitingIn = incoming
@@ -28,7 +35,13 @@ class MatchPetScreen extends ConsumerWidget {
     final waitingOut = outgoing
         .where((r) => r.fromPetId == petId && r.status == MatchStatus.pending)
         .length;
-    final candidates = ref.watch(candidatesProvider(petId));
+    final filter = ref.watch(locationFilterProvider);
+    final candidates = [
+      for (final c in ref.watch(candidatesProvider(petId)))
+        if (!filter.isActive ||
+            filter.matches(ref.watch(userProvider(c.ownerId)).value))
+          c,
+    ];
 
     return Column(
       crossAxisAlignment: .stretch,
@@ -75,15 +88,46 @@ class MatchPetScreen extends ConsumerWidget {
           ),
         ),
         Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 16),
-          child: Text('Adaylar', style: theme.textTheme.titleLarge),
+          padding: const EdgeInsets.only(left: 16, right: 4),
+          child: Row(
+            children: [
+              Text('Adaylar', style: theme.textTheme.titleLarge),
+              const Spacer(),
+              IconButton(
+                tooltip: 'Konuma göre filtrele',
+                onPressed: () => showLocationFilterSheet(context),
+                icon: Badge(
+                  isLabelVisible: filter.isActive,
+                  smallSize: 8,
+                  child: const Icon(Icons.tune),
+                ),
+              ),
+            ],
+          ),
         ),
         Expanded(
           child: candidates.isEmpty
-              ? const Center(
+              ? Center(
                   child: Padding(
-                    padding: EdgeInsets.all(24),
-                    child: Text('Şu an uygun aday yok.', textAlign: .center),
+                    padding: const EdgeInsets.all(24),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Text(
+                          filter.isActive
+                              ? 'Seçtiğin konumda uygun aday yok.'
+                              : 'Şu an uygun aday yok.',
+                          textAlign: .center,
+                        ),
+                        if (filter.isActive)
+                          TextButton(
+                            onPressed: () => ref
+                                .read(locationFilterProvider.notifier)
+                                .set(const LocationFilter()),
+                            child: const Text("Tüm Türkiye'yi göster"),
+                          ),
+                      ],
+                    ),
                   ),
                 )
               : ListView(

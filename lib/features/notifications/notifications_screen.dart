@@ -50,8 +50,40 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
           const _GroupTitle('Önceki'),
           for (final n in older) _NotificationTile(notification: n, isNew: false),
         ],
+        if (list.isNotEmpty)
+          Align(
+            alignment: .centerRight,
+            child: TextButton.icon(
+              onPressed: () => _clearAll(list),
+              icon: const Icon(Icons.delete_sweep_outlined, size: 18),
+              label: const Text('Bildirimleri temizle'),
+            ),
+          ),
       ],
     );
+  }
+
+  Future<void> _clearAll(List<OwnerNotification> list) async {
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('Bildirimler temizlensin mi?'),
+        content: Text('${list.length} bildirimin hepsi silinecek.'),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: const Text('Vazgeç'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(context, true),
+            child: const Text('Temizle'),
+          ),
+        ],
+      ),
+    );
+    if (ok == true) {
+      ref.read(deletedNotificationsProvider.notifier).delete(list.map((n) => n.key));
+    }
   }
 }
 
@@ -210,7 +242,7 @@ class _NotificationTile extends ConsumerWidget {
             NotificationKind.transfer => petsPath,
           }),
           child: Padding(
-            padding: const EdgeInsets.all(12),
+            padding: const EdgeInsets.fromLTRB(12, 12, 4, 12),
             child: Row(
               crossAxisAlignment: .start,
               children: [
@@ -241,6 +273,15 @@ class _NotificationTile extends ConsumerWidget {
                     padding: const EdgeInsets.only(left: 8, top: 6),
                     child: CircleAvatar(radius: 4, backgroundColor: colors.primary),
                   ),
+                IconButton(
+                  tooltip: 'Bildirimi sil',
+                  visualDensity: VisualDensity.compact,
+                  iconSize: 20,
+                  color: colors.onSurfaceVariant,
+                  onPressed: () =>
+                      ref.read(deletedNotificationsProvider.notifier).delete([n.key]),
+                  icon: const Icon(Icons.delete_outline),
+                ),
               ],
             ),
           ),

@@ -355,6 +355,8 @@ class _ApproveDialogState extends State<_ApproveDialog> {
       helpText: 'Geçerlilik bitişi',
       cancelText: 'Vazgeç',
       confirmText: 'Seç',
+      // The picker's own text entry adds no dots between day, month and year.
+      initialEntryMode: DatePickerEntryMode.calendarOnly,
     );
     if (picked != null) setState(() => _validUntil = picked);
   }

@@ -1,5 +1,6 @@
 import 'dart:convert';
 
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:image_picker/image_picker.dart';
@@ -103,6 +104,8 @@ class _PetFormState extends ConsumerState<_PetForm> {
       firstDate: DateTime(now.year - 30),
       lastDate: now,
       helpText: 'Doğum tarihi',
+      // Typing goes in the form field, which adds the dots itself.
+      initialEntryMode: DatePickerEntryMode.calendarOnly,
     );
     if (picked == null) return;
     setState(() {
@@ -292,16 +295,44 @@ class _PetFormState extends ConsumerState<_PetForm> {
             validator: (v) => v == null ? 'Cinsiyeti seç.' : null,
           ),
           gap,
+          // Typed as digits; the dots go in by themselves. The calendar
+          // button is the other way in.
           TextFormField(
             controller: _birthText,
-            readOnly: true,
-            onTap: _pickBirthDate,
-            decoration: const InputDecoration(
+            keyboardType: TextInputType.number,
+            inputFormatters: [
+              TextInputFormatter.withFunction((_, next) {
+                final text = dotDateDigits(next.text);
+                return TextEditingValue(
+                  text: text,
+                  selection: TextSelection.collapsed(offset: text.length),
+                );
+              }),
+            ],
+            onChanged: (text) => _birthDate = parseDate(text),
+            decoration: InputDecoration(
               labelText: 'Doğum tarihi',
-              border: OutlineInputBorder(),
-              suffixIcon: Icon(Icons.calendar_today_outlined),
+              hintText: 'gg.aa.yyyy',
+              border: const OutlineInputBorder(),
+              suffixIcon: IconButton(
+                tooltip: 'Takvimden seç',
+                onPressed: _pickBirthDate,
+                icon: const Icon(Icons.calendar_today_outlined),
+              ),
             ),
-            validator: (_) => _birthDate == null ? 'Doğum tarihini seç.' : null,
+            validator: (text) {
+              final now = DateTime.now();
+              if (text == null || text.isEmpty) {
+                return 'Doğum tarihini yaz ya da takvimden seç.';
+              }
+              final date = parseDate(text);
+              if (date == null) return 'Tarihi gg.aa.yyyy olarak yaz.';
+              if (date.isAfter(now)) return 'Doğum tarihi bugünden sonra olamaz.';
+              if (date.isBefore(DateTime(now.year - 30))) {
+                return 'Doğum tarihi 30 yıldan eski olamaz.';
+              }
+              return null;
+            },
           ),
           gap,
           TextFormField(

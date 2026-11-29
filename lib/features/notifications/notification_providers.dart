@@ -17,13 +17,16 @@ final _ownerRecordsProvider = StreamProvider<List<HealthRecord>>((ref) {
   return ref.watch(healthRepositoryProvider).watchRecordsOfPets(petIds);
 });
 
+/// The owner's notifications, without the ones they deleted.
 final ownerNotificationsProvider = Provider<List<OwnerNotification>>((ref) {
-  return buildOwnerNotifications(
+  final deleted = ref.watch(deletedNotificationsProvider);
+  final all = buildOwnerNotifications(
     records: ref.watch(_ownerRecordsProvider).value ?? const [],
     incoming: ref.watch(incomingRequestsProvider).value ?? const [],
     outgoing: ref.watch(outgoingRequestsProvider).value ?? const [],
     transfers: ref.watch(incomingTransfersProvider).value ?? const [],
   );
+  return [for (final n in all) if (!deleted.contains(n.key)) n];
 });
 
 /// Keys of notifications already seen. Kept only while the app runs; a
@@ -46,3 +49,18 @@ final unreadNotificationCountProvider = Provider<int>((ref) {
   final seen = ref.watch(seenNotificationsProvider);
   return ref.watch(ownerNotificationsProvider).where((n) => !seen.contains(n.key)).length;
 });
+
+/// Keys of notifications the owner deleted. Like [SeenNotifications], kept
+/// only while the app runs.
+class DeletedNotifications extends Notifier<Set<String>> {
+  @override
+  Set<String> build() {
+    ref.watch(authStateProvider);
+    return const {};
+  }
+
+  void delete(Iterable<String> keys) => state = {...state, ...keys};
+}
+
+final deletedNotificationsProvider =
+    NotifierProvider<DeletedNotifications, Set<String>>(DeletedNotifications.new);

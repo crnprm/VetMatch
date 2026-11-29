@@ -12,6 +12,7 @@ import '../../data/models/contact.dart';
 import '../../providers/match_providers.dart';
 import '../../providers/repository_providers.dart';
 import '../../providers/session_providers.dart';
+import '../common/place_field.dart';
 import 'user_avatar.dart';
 
 /// Waits for the user and their contact details, then shows the form.
@@ -173,32 +174,25 @@ class _ProfileFormState extends ConsumerState<_ProfileForm> {
             },
           ),
           gap,
-          DropdownButtonFormField<String>(
-            initialValue: _city,
-            decoration: const InputDecoration(labelText: 'İl', border: border),
-            menuMaxHeight: 400,
-            items: [
-              for (final c in turkeyDistricts.keys)
-                DropdownMenuItem(value: c, child: Text(c)),
-            ],
-            onChanged: (v) => setState(() {
+          PlaceField(
+            label: 'İl',
+            places: turkeyDistricts.keys.toList(),
+            initial: _city,
+            onSelected: (v) => setState(() {
               _city = v;
               _district = null;
             }),
           ),
           gap,
-          DropdownButtonFormField<String>(
+          PlaceField(
             // Rebuilt when the province changes so the old district is cleared.
             key: ValueKey(_city),
-            initialValue: _district,
-            decoration: const InputDecoration(labelText: 'İlçe', border: border),
-            menuMaxHeight: 400,
-            items: [
-              for (final d in districts) DropdownMenuItem(value: d, child: Text(d)),
-            ],
-            onChanged: _city == null ? null : (v) => setState(() => _district = v),
-            validator: (v) =>
-                _city != null && v == null ? 'İlçeni seç.' : null,
+            label: 'İlçe',
+            places: districts,
+            initial: _district,
+            enabled: _city != null,
+            onSelected: (v) => setState(() => _district = v),
+            validator: (v) => _city != null && v == null ? 'İlçeni seç.' : null,
           ),
           gap,
           TextFormField(

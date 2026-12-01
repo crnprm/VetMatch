@@ -46,7 +46,7 @@ void main() {
     final health = c.read(healthRepositoryProvider);
     expect(
       {for (final r in await health.watchRecordsOfVet('vet2').first) r.id},
-      {'record3', 'record4', 'record9', 'record10'},
+      {'record3', 'record4', 'record9', 'record10', 'record15', 'record16', 'record17', 'record18'},
     );
     await health.rejectRecord('record4', reason: 'Rapor okunmuyor');
     final pending = await health.watchPendingRecordsOfVet('vet2').first;
@@ -70,7 +70,7 @@ void main() {
     expect((await clinics.watchClinicPhoto('clinic2').first)?.imageBase64, 'abc');
   });
 
-  test('Pamuk sees Duman as a candidate, Zeytin sees nobody', () async {
+  test('Pamuk sees Duman and Tarçın as candidates, Zeytin sees nobody', () async {
     await c.read(authRepositoryProvider).signIn(email: 'sahip1@vetmatch.test', password: fakePassword);
     c.listen(candidatesProvider('pet1'), (_, _) {});
     c.listen(candidatesProvider('pet4'), (_, _) {});
@@ -78,7 +78,7 @@ void main() {
     for (var i = 0; i < 20 && c.read(candidatesProvider('pet1')).isEmpty; i++) {
       await Future<void>.delayed(Duration.zero);
     }
-    expect([for (final p in c.read(candidatesProvider('pet1'))) p.id], ['pet2']);
+    expect([for (final p in c.read(candidatesProvider('pet1'))) p.id], unorderedEquals(['pet2', 'pet12']));
     expect(c.read(candidatesProvider('pet4')), isEmpty);
   });
 
@@ -91,7 +91,7 @@ void main() {
     for (var i = 0; i < 20 && c.read(candidatesProvider('pet9')).isEmpty; i++) {
       await Future<void>.delayed(Duration.zero);
     }
-    expect([for (final p in c.read(candidatesProvider('pet9'))) p.id], ['pet11']);
+    expect([for (final p in c.read(candidatesProvider('pet9'))) p.id], unorderedEquals(['pet11', 'pet17']));
     expect(c.read(myPetProblemsProvider('pet10')), [const NoBreedRule()]);
 
     await c.read(authRepositoryProvider).signIn(email: 'sahip4@vetmatch.test', password: fakePassword);
@@ -99,7 +99,33 @@ void main() {
     for (var i = 0; i < 20; i++) {
       await Future<void>.delayed(Duration.zero);
     }
-    // Paşa's PKD1 test is still with the vet.
-    expect(c.read(candidatesProvider('pet5')), isEmpty);
+    // Paşa's PKD1 test is still with the vet, so only Ayşe's Gri.
+    expect([for (final p in c.read(candidatesProvider('pet5'))) p.id], ['pet16']);
+  });
+
+  test('no owner has more than three pets; every eligible pet has one or two candidates', () async {
+    final owners = {
+      'sahip1': ['pet1', 'pet16'],
+      'sahip2': ['pet2', 'pet15', 'pet17'],
+      'sahip3': ['pet12', 'pet18'],
+      'sahip4': ['pet5', 'pet11'],
+      'sahip5': ['pet8', 'pet13'],
+      'sahip6': ['pet9', 'pet14'],
+    };
+    for (final MapEntry(key: owner, value: petIds) in owners.entries) {
+      await c.read(authRepositoryProvider).signIn(email: '$owner@vetmatch.test', password: fakePassword);
+      final uid = c.read(authRepositoryProvider).currentUid!;
+      final mine = await c.read(petRepositoryProvider).watchPetsOfOwner(uid).first;
+      expect(mine.length, lessThanOrEqualTo(3), reason: '$owner has ${mine.length} pets');
+      for (final petId in petIds) {
+        final sub = c.listen(candidatesProvider(petId), (_, _) {});
+        for (var i = 0; i < 20 && c.read(candidatesProvider(petId)).isEmpty; i++) {
+          await Future<void>.delayed(Duration.zero);
+        }
+        final n = c.read(candidatesProvider(petId)).length;
+        expect(n, inInclusiveRange(1, 2), reason: '$petId has $n candidates');
+        sub.close();
+      }
+    }
   });
 }

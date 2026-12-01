@@ -56,6 +56,16 @@ const accounts = [
   ['vet1', 'vet1@vetmatch.test', { role: 'vet', name: 'Dr. Ece Kaya', shareCode: 'VM-V1V1', clinicId: 'clinic1' }, '+905550000011'],
   ['vet2', 'vet2@vetmatch.test', { role: 'vet', name: 'Dr. Can Demir', shareCode: 'VM-V2V2', clinicId: 'clinic2' }, '+905550000012'],
   ['vet3', 'vet3@vetmatch.test', { role: 'vet', name: 'Dr. Deniz Yıldız', shareCode: 'VM-V3V3', clinicId: 'clinic4' }, '+905550000013'],
+  // One vet for every other clinic, so a report can be sent to any of them.
+  ['vet4', 'vet4@vetmatch.test', { role: 'vet', name: 'Dr. Ali Er', shareCode: 'VM-V4V4', clinicId: 'clinic3' }, '+905550000014'],
+  ['vet5', 'vet5@vetmatch.test', { role: 'vet', name: 'Dr. Merve Tan', shareCode: 'VM-V5V5', clinicId: 'clinic5' }, '+905550000015'],
+  ['vet6', 'vet6@vetmatch.test', { role: 'vet', name: 'Dr. Okan Uz', shareCode: 'VM-V6V6', clinicId: 'clinic6' }, '+905550000016'],
+  ['vet7', 'vet7@vetmatch.test', { role: 'vet', name: 'Dr. Seda Bal', shareCode: 'VM-V7V7', clinicId: 'clinic7' }, '+905550000017'],
+  ['vet8', 'vet8@vetmatch.test', { role: 'vet', name: 'Dr. Emre Gül', shareCode: 'VM-V8V8', clinicId: 'clinic8' }, '+905550000018'],
+  ['vet9', 'vet9@vetmatch.test', { role: 'vet', name: 'Dr. Nil Ateş', shareCode: 'VM-V9V9', clinicId: 'clinic9' }, '+905550000019'],
+  ['vet10', 'vet10@vetmatch.test', { role: 'vet', name: 'Dr. Umut Sarı', shareCode: 'VM-W1W1', clinicId: 'clinic10' }, '+905550000020'],
+  ['vet11', 'vet11@vetmatch.test', { role: 'vet', name: 'Dr. İpek Ay', shareCode: 'VM-W2W2', clinicId: 'clinic11' }, '+905550000021'],
+  ['vet12', 'vet12@vetmatch.test', { role: 'vet', name: 'Dr. Tolga Kurt', shareCode: 'VM-W3W3', clinicId: 'clinic12' }, '+905550000022'],
 ];
 
 const clinic = (name, lat, lng, species, capabilities, address, phone, workingHours, googleRating) => ({
@@ -124,6 +134,14 @@ const pets = {
   pet8: pet('owner5', 'Odin', 'dog', 'golden_retriever', 'male', new Date(y - 3, 1, 25), false, '900000000000008'),
   pet9: pet('owner6', 'Pofuduk', 'rabbit', 'holland_lop', 'female', daysAgo(430), false, '900000000000009'),
   pet10: pet('owner6', 'Mercan', 'fish', 'clownfish', 'female', daysAgo(300), false, ''),
+  // More candidates, so every breed has a few; no owner has more than three pets.
+  pet12: pet('owner3', 'Tarçın', 'cat', 'sphynx', 'male', new Date(y - 2, 8, 4), false, '900000000000012'),
+  pet13: pet('owner5', 'Leyla', 'cat', 'sphynx', 'female', new Date(y - 3, 0, 18), false, '900000000000013'),
+  pet14: pet('owner6', 'Max', 'dog', 'golden_retriever', 'male', new Date(y - 3, 6, 7), false, '900000000000014'),
+  pet15: pet('owner2', 'Bal', 'dog', 'golden_retriever', 'female', new Date(y - 4, 3, 22), false, '900000000000015'),
+  pet16: pet('owner1', 'Gri', 'cat', 'british_shorthair', 'male', new Date(y - 2, 10, 30), false, '900000000000016'),
+  pet17: pet('owner2', 'Kartopu', 'rabbit', 'holland_lop', 'male', daysAgo(600), false, '900000000000017'),
+  pet18: pet('owner3', 'Badem', 'rabbit', 'holland_lop', 'female', daysAgo(400), false, '900000000000018'),
 };
 
 function approved(petId, ownerId, testType, vetId, clinicId, months) {
@@ -148,6 +166,16 @@ const records = {
   record10: approved('pet8', 'owner5', 'eye_exam', 'vet2', 'clinic2', 12),
   record11: approved('pet9', 'owner6', 'dental_exam', 'vet3', 'clinic4', 12),
   record12: approved('pet11', 'owner4', 'dental_exam', 'vet3', 'clinic4', 12),
+  record13: approved('pet12', 'owner3', 'hcm_echo', 'vet1', 'clinic1', 12),
+  record14: approved('pet13', 'owner5', 'hcm_echo', 'vet1', 'clinic1', 12),
+  record15: approved('pet14', 'owner6', 'hip_elbow', 'vet2', 'clinic2', 96),
+  record16: approved('pet14', 'owner6', 'eye_exam', 'vet2', 'clinic2', 12),
+  record17: approved('pet15', 'owner2', 'hip_elbow', 'vet2', 'clinic2', 96),
+  record18: approved('pet15', 'owner2', 'eye_exam', 'vet2', 'clinic2', 12),
+  record19: approved('pet16', 'owner1', 'hcm_echo', 'vet1', 'clinic1', 12),
+  record20: approved('pet16', 'owner1', 'pkd_dna', 'vet1', 'clinic1', 240),
+  record21: approved('pet17', 'owner2', 'dental_exam', 'vet3', 'clinic4', 12),
+  record22: approved('pet18', 'owner3', 'dental_exam', 'vet3', 'clinic4', 12),
 };
 
 async function main() {

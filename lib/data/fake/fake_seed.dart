@@ -22,16 +22,24 @@ const _tinyImage =
     'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=';
 
 /// Fills [store] with fictional demo data. Accounts:
-/// - sahip1@vetmatch.test  Ayşe   (Sfenks Pamuk, eligible; incoming request)
-/// - sahip2@vetmatch.test  Mehmet (Sfenks Duman, eligible; sent the request)
-/// - sahip3@vetmatch.test  Zeynep (Golden Altın, one pending test; in Ayşe's spam box)
+/// - sahip1@vetmatch.test  Ayşe   (Sfenks Pamuk, eligible; incoming request;
+///                                 British Gri, eligible)
+/// - sahip2@vetmatch.test  Mehmet (Sfenks Duman, eligible; sent the request;
+///                                 Golden Bal and Hollanda Lop Kartopu, eligible)
+/// - sahip3@vetmatch.test  Zeynep (Golden Altın, one pending test; in Ayşe's spam box;
+///                                 Sfenks Tarçın and Hollanda Lop Badem, eligible)
 /// - sahip4@vetmatch.test  Elif   (British Karamel, eligible; budgie Limon;
 ///                                 Hollanda Lop Fındık, eligible)
-/// - sahip5@vetmatch.test  Burak  (British Paşa, PKD1 test pending; Golden Odin, eligible)
-/// - sahip6@vetmatch.test  Selin  (Hollanda Lop Pofuduk, eligible; clownfish Mercan)
+/// - sahip5@vetmatch.test  Burak  (British Paşa, PKD1 test pending; Golden Odin, eligible;
+///                                 Sfenks Leyla, eligible)
+/// - sahip6@vetmatch.test  Selin  (Hollanda Lop Pofuduk, eligible; clownfish Mercan;
+///                                 Golden Max, eligible)
+/// Every owner has at most three pets, and every eligible pet has one or two
+/// candidates.
 /// - vet1@vetmatch.test    Dr. Ece Kaya     (Kayısı Veteriner Kliniği)
 /// - vet2@vetmatch.test    Dr. Can Demir    (Fırat Hayvan Hastanesi)
 /// - vet3@vetmatch.test    Dr. Deniz Yıldız (Beydağı Egzotik Hayvan Kliniği)
+/// - vet4@vetmatch.test    Dr. Ali Er       (Patiler Veteriner Polikliniği)
 FakeStore seedFakeStore({DateTime? now}) {
   final t = now ?? DateTime.now();
   final s = FakeStore();
@@ -70,6 +78,9 @@ FakeStore seedFakeStore({DateTime? now}) {
   account('vet3@vetmatch.test',
       const AppUser(id: 'vet3', role: UserRole.vet, name: 'Dr. Deniz Yıldız', shareCode: 'VM-V3V3', clinicId: 'clinic4'),
       '+905550000013');
+  account('vet4@vetmatch.test',
+      const AppUser(id: 'vet4', role: UserRole.vet, name: 'Dr. Ali Er', shareCode: 'VM-V4V4', clinicId: 'clinic3'),
+      '+905550000014');
 
   for (final c in [
     const Clinic(
@@ -314,6 +325,91 @@ FakeStore seedFakeStore({DateTime? now}) {
       chipNo: '',
       active: true,
     ),
+    // More candidates, so every breed has a few.
+    Pet(
+      id: 'pet12',
+      ownerId: 'owner3',
+      name: 'Tarçın',
+      species: Species.cat,
+      breed: 'sphynx',
+      sex: Sex.male,
+      birthDate: DateTime(t.year - 2, 9, 4),
+      neutered: false,
+      chipNo: '900000000000012',
+      active: true,
+    ),
+    Pet(
+      id: 'pet13',
+      ownerId: 'owner5',
+      name: 'Leyla',
+      species: Species.cat,
+      breed: 'sphynx',
+      sex: Sex.female,
+      birthDate: DateTime(t.year - 3, 1, 18),
+      neutered: false,
+      chipNo: '900000000000013',
+      active: true,
+    ),
+    Pet(
+      id: 'pet14',
+      ownerId: 'owner6',
+      name: 'Max',
+      species: Species.dog,
+      breed: 'golden_retriever',
+      sex: Sex.male,
+      birthDate: DateTime(t.year - 3, 7, 7),
+      neutered: false,
+      chipNo: '900000000000014',
+      active: true,
+    ),
+    Pet(
+      id: 'pet15',
+      ownerId: 'owner2',
+      name: 'Bal',
+      species: Species.dog,
+      breed: 'golden_retriever',
+      sex: Sex.female,
+      birthDate: DateTime(t.year - 4, 4, 22),
+      neutered: false,
+      chipNo: '900000000000015',
+      active: true,
+    ),
+    Pet(
+      id: 'pet16',
+      ownerId: 'owner1',
+      name: 'Gri',
+      species: Species.cat,
+      breed: 'british_shorthair',
+      sex: Sex.male,
+      birthDate: DateTime(t.year - 2, 11, 30),
+      neutered: false,
+      chipNo: '900000000000016',
+      active: true,
+    ),
+    Pet(
+      id: 'pet17',
+      ownerId: 'owner2',
+      name: 'Kartopu',
+      species: Species.rabbit,
+      breed: 'holland_lop',
+      sex: Sex.male,
+      birthDate: t.subtract(const Duration(days: 600)),
+      neutered: false,
+      chipNo: '900000000000017',
+      active: true,
+    ),
+    Pet(
+      id: 'pet18',
+      ownerId: 'owner3',
+      name: 'Badem',
+      species: Species.rabbit,
+      breed: 'holland_lop',
+      sex: Sex.female,
+      birthDate: t.subtract(const Duration(days: 400)),
+      neutered: false,
+      chipNo: '900000000000018',
+      active: true,
+    ),
   ]) {
     s.pets[p.id] = p;
   }
@@ -376,6 +472,16 @@ FakeStore seedFakeStore({DateTime? now}) {
   record(approved('record10', 'pet8', 'owner5', 'eye_exam', 'vet2', 'clinic2', 12));
   record(approved('record11', 'pet9', 'owner6', 'dental_exam', 'vet3', 'clinic4', 12));
   record(approved('record12', 'pet11', 'owner4', 'dental_exam', 'vet3', 'clinic4', 12));
+  record(approved('record13', 'pet12', 'owner3', 'hcm_echo', 'vet1', 'clinic1', 12));
+  record(approved('record14', 'pet13', 'owner5', 'hcm_echo', 'vet1', 'clinic1', 12));
+  record(approved('record15', 'pet14', 'owner6', 'hip_elbow', 'vet2', 'clinic2', 96));
+  record(approved('record16', 'pet14', 'owner6', 'eye_exam', 'vet2', 'clinic2', 12));
+  record(approved('record17', 'pet15', 'owner2', 'hip_elbow', 'vet2', 'clinic2', 96));
+  record(approved('record18', 'pet15', 'owner2', 'eye_exam', 'vet2', 'clinic2', 12));
+  record(approved('record19', 'pet16', 'owner1', 'hcm_echo', 'vet1', 'clinic1', 12));
+  record(approved('record20', 'pet16', 'owner1', 'pkd_dna', 'vet1', 'clinic1', 240));
+  record(approved('record21', 'pet17', 'owner2', 'dental_exam', 'vet3', 'clinic4', 12));
+  record(approved('record22', 'pet18', 'owner3', 'dental_exam', 'vet3', 'clinic4', 12));
 
   final sent = t.subtract(const Duration(hours: 5));
   final request = MatchRequest(

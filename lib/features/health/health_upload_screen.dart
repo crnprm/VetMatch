@@ -8,6 +8,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../core/image_limits.dart';
 import '../../data/models/breed_rule.dart';
+import '../../data/models/clinic.dart';
 import '../../data/models/pet.dart';
 import '../../data/repositories/repository_exception.dart';
 import '../../providers/pet_providers.dart';
@@ -120,7 +121,11 @@ class _UploadFormState extends ConsumerState<_UploadForm> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     const gap = SizedBox(height: 16);
-    final clinics = ref.watch(clinicsProvider).value ?? const [];
+    // Only clinics with a vet, since the report has to go to one.
+    final clinics = [
+      for (final c in ref.watch(clinicsProvider).value ?? const <Clinic>[])
+        if (ref.watch(clinicVetsProvider(c.id)).value?.isNotEmpty ?? false) c,
+    ];
     final vets = _clinicId == null
         ? null
         : ref.watch(clinicVetsProvider(_clinicId!));

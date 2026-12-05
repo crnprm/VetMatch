@@ -49,6 +49,20 @@ flutter run -d web-server --web-port 3000 --dart-define=USE_EMULATOR=true
 
 Sonra tarayıcıda `localhost:3000` adresini aç. Emulator UI: `localhost:4000`.
 
+## Yapay zeka asistanı
+
+Asistan OpenRouter'a bağlanır ve bir API anahtarı ister (ADR-002). Anahtar git'e girmez:
+
+1. `secrets.example.json` dosyasını kopyala, kopyanın adını `secrets.json` yap (proje kök klasöründe kalsın).
+2. İçindeki `OPENROUTER_API_KEY` değerine anahtarı yaz. Anahtarı Toprak'tan özelden al ya da https://openrouter.ai/keys adresinden kendin oluştur.
+3. Uygulamayı çalıştırırken komutun sonuna `--dart-define-from-file=secrets.json` ekle:
+
+```sh
+flutter run --dart-define=USE_EMULATOR=true --dart-define-from-file=secrets.json
+```
+
+Bu ek olmadan uygulama yine çalışır, sadece asistan "API anahtarı tanımlı değil" der. `secrets.json` `.gitignore`'dadır; GitHub Desktop'ta değişiklikler arasında görünüyorsa commit'leme.
+
 ## Sahte veriyle çalıştırma
 
 Ekran geliştirirken emülatör gerekmez:

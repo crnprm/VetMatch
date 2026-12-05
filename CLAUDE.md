@@ -87,6 +87,7 @@ Ekip iki işletim sisteminde çalışıyor: Toprak Linux'ta, Ceren Windows'ta. Y
 - State management: Riverpod, `flutter_riverpod` ile elle yazılmış provider'lar. `riverpod_generator`, `freezed`, `json_serializable` veya başka kod üretimi kullanma; modellerin `fromMap` / `toMap` metotları elle yazılır.
 - Firebase: Auth (e-posta/şifre) ve Cloud Firestore. **Firebase Storage ve Cloud Functions kullanılmıyor** (bkz. ADR-001). Bunları gerektiren bir çözüm önerme.
 - Harita: `flutter_map` + OpenStreetMap. Navigasyon: `go_router`.
+- Yapay zeka asistanı: OpenRouter, `http` paketiyle (ADR-002). Sadece hayvan sahiplerine açık; sohbet sadece bellekte tutulur. Kullanıcının verisi sistem mesajına yazılır (`lib/features/assistant/assistant_context.dart`); telefon, adres ve başka kullanıcıların verisi gönderilmez.
 - Yeni paket eklemeden önce sor.
 
 ## Komutlar
@@ -95,6 +96,7 @@ Ekip iki işletim sisteminde çalışıyor: Toprak Linux'ta, Ceren Windows'ta. Y
 firebase emulators:start --import ./emulator-data      # emülatörler (Auth 9099, Firestore 8080, UI 4000)
 flutter run --dart-define=USE_EMULATOR=true            # Android emülatöründe
 flutter run --dart-define=USE_FAKE=true                # sahte veriyle; Firebase'e bağlanmaz, emülatör gerekmez
+# asistan için herhangi bir run komutuna ekle: --dart-define-from-file=secrets.json (OpenRouter anahtarı, commit'lenmez)
 flutter run -d web-server --web-port 3000 --dart-define=USE_EMULATOR=true   # web; 8080 Firestore emülatörüne ait
 flutter analyze
 flutter test
@@ -138,7 +140,7 @@ emulator-data/     # dışa aktarılmış emülatör verisi (commit'lenir)
 
 ## Güvenlik
 
-- Servis hesabı anahtarı (`*-firebase-adminsdk-*.json`, `serviceAccount*.json`), `.env` ve benzeri dosyaları asla commit'leme; `.gitignore`'da olduklarını kontrol et. `google-services.json` ve `firebase_options.dart` commit'lenebilir.
+- Servis hesabı anahtarı (`*-firebase-adminsdk-*.json`, `serviceAccount*.json`), `secrets.json` (OpenRouter anahtarı), `.env` ve benzeri dosyaları asla commit'leme; `.gitignore`'da olduklarını kontrol et. `google-services.json` ve `firebase_options.dart` commit'lenebilir.
 - `firestore.rules` dosyasındaki her değişiklik `firestore-tests/` altında bir testle birlikte gelir. Test yazmadan kural değiştirme.
 - Kullanıcı kendi `role` alanını `vet` yapamaz; veteriner hesapları sadece seed script'iyle oluşturulur.
 

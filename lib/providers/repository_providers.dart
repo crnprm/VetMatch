@@ -9,6 +9,8 @@ import '../data/firebase/firebase_pet_repository.dart';
 import '../data/firebase/firebase_review_repository.dart';
 import '../data/firebase/firebase_transfer_repository.dart';
 import '../data/firebase/firebase_user_repository.dart';
+import '../data/openrouter/openrouter_assistant_repository.dart';
+import '../data/repositories/assistant_repository.dart';
 import '../data/repositories/auth_repository.dart';
 import '../data/repositories/block_repository.dart';
 import '../data/repositories/clinic_repository.dart';
@@ -31,6 +33,10 @@ final matchRepositoryProvider = Provider<MatchRepository>((ref) => FirebaseMatch
 final blockRepositoryProvider = Provider<BlockRepository>((ref) => FirebaseBlockRepository());
 final transferRepositoryProvider =
     Provider<TransferRepository>((ref) => FirebaseTransferRepository());
+
+/// Not a Firebase service: the same OpenRouter assistant runs with fake data too.
+final assistantRepositoryProvider =
+    Provider<AssistantRepository>((ref) => OpenRouterAssistantRepository());
 
 /// The signed-in uid, or null.
 final authStateProvider = StreamProvider<String?>(

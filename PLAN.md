@@ -17,6 +17,7 @@ Bu dosya, proje raporundaki (README) kararların koda dökülme sırasını tan�
 | Engelleme | Ayrı bir seçenek | Her yerden erişilebilir; ayrıca reddederken "Reddet ve engelle" kısayolu. Engel kaldırılabilir. Engel listesi sadece sahibine görünür |
 | Telefon gizliliği | `users` belgesinde | `users/{uid}/private/contact` alt belgesinde; okuma izni `contactShares` belgesine bağlı (27 Kasım) |
 | Geliştirme ortamı | — | Firebase Emulator Suite; günlük arayüz işi web'de (`web-server`), doğrulama Android emülatöründe |
+| Yapay zeka | — | Hayvan sahipleri için sohbet asistanı (5 Aralık, ADR-002): OpenRouter üzerinden ücretsiz model, telefondan doğrudan çağrılır. Kullanıcının hayvanları, testleri ve klinikler sistem mesajına yazılır. Sohbet sadece bellekte tutulur |
 
 ## Veri modeli (güncel)
 
@@ -152,6 +153,10 @@ Ceren Faz 1'den sonra sahte verilerle başlar; Toprak Faz 2–3 bitince katılı
 - Spam kutusu: spam'e düşen istekler ve kişiler; "spam değil" ve "engelle"
 - Kullanıcı engelleme ve engellenenler listesi (engeli kaldırma)
 - Devir isteği gönderme/kabul
+
+**C tarafı (yapay zeka asistanı, 5 Aralık):**
+- Bağlantı (Toprak): `assistantChatProvider` (`lib/providers/assistant_providers.dart`). `send(metin)` soruyu gönderir; durumda `messages`, `sending` ve hata için Türkçe `error` var. `clear()` sohbeti sıfırlar.
+- Sohbet ekranı (Ceren): sadece hayvan sahiplerine görünür. Bekleme sırasında gösterge, hata mesajı ve "yeni sohbet" düğmesi.
 
 B tarafı daha büyük; A tarafını alan kişi kabuğu ve giriş ekranlarını da üstlenir.
 

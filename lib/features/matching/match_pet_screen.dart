@@ -2,7 +2,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../core/date_format.dart';
 import '../../core/router.dart';
 import '../../data/models/match_request.dart';
 import '../../data/models/pet.dart';
@@ -11,7 +10,7 @@ import '../../providers/match_providers.dart';
 import '../../providers/pet_providers.dart';
 import '../../providers/transfer_providers.dart';
 import '../pets/pet_avatar.dart';
-import '../pets/pet_labels.dart';
+import 'eligibility_text.dart';
 import 'location_filter.dart';
 import 'location_filter_sheet.dart';
 import 'match_widgets.dart';
@@ -171,27 +170,6 @@ class _NotEligible extends StatelessWidget {
   final Pet pet;
   final List<EligibilityProblem> problems;
 
-  static String _age(int months) =>
-      months % 12 == 0 ? '${months ~/ 12} yaşında' : '$months aylık';
-
-  String _text(EligibilityProblem p) => switch (p) {
-    NoBreedRule() when pet.breed == 'mixed' =>
-      'Melez hayvanlar eşleştirmeye kapalı',
-    NoBreedRule() when noChipSpecies.contains(pet.species) =>
-      '${breedLabel(pet.breed)} eşleştirmeye kapalı',
-    NoBreedRule() => 'Bu ırk için eşleştirme kuralı yok',
-    Neutered() => 'Kısırlaştırılmış',
-    TooYoung(:final minAgeMonths) =>
-      'Eşleşme için en az ${_age(minAgeMonths)} olmalı',
-    TooOld(:final maxAgeMonths) =>
-      'Eşleşme için en fazla ${_age(maxAgeMonths)} olmalı',
-    MissingTest(:final testType) => 'Eksik test: ${testLabel(testType)}',
-    PendingTest(:final testType) =>
-      'Veteriner onayı bekleniyor: ${testLabel(testType)}',
-    ExpiredTest(:final testType, :final validUntil) =>
-      'Süresi dolmuş test: ${testLabel(testType)} (${formatDate(validUntil)})',
-  };
-
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
@@ -211,7 +189,7 @@ class _NotEligible extends StatelessWidget {
               children: [
                 const Text('•  '),
                 Expanded(
-                  child: Text(_text(p), style: theme.textTheme.bodyMedium),
+                  child: Text(eligibilityProblemText(pet, p), style: theme.textTheme.bodyMedium),
                 ),
               ],
             ),

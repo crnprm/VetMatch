@@ -52,6 +52,7 @@ app.*.map.json
 serviceAccount*.json
 .env
 .env.*
+secrets.json
 
 # Node (firestore-tests/, tools/seed/)
 node_modules/

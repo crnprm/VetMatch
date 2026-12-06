@@ -194,6 +194,31 @@ async function main() {
   for (const [id, p] of Object.entries(pets)) batch.set(db.doc('pets/' + id), p);
   batch.set(db.doc('petPhotos/pet1'), { imageBase64: fakePhoto('pamukPhotoBase64') });
   batch.set(db.doc('petPhotos/pet4'), { imageBase64: fakePhoto('zeytinPhotoBase64') });
+  batch.set(db.doc('petPhotos/pet16'), { imageBase64: fakePhoto('griPhotoBase64') });
+  batch.set(db.doc('userPhotos/owner1'), { imageBase64: fakePhoto('aysePhotoBase64') });
+  batch.set(db.doc('userPhotos/owner2'), { imageBase64: fakePhoto('mehmetPhotoBase64') });
+  batch.set(db.doc('petPhotos/pet2'), { imageBase64: fakePhoto('dumanPhotoBase64') });
+  batch.set(db.doc('petPhotos/pet15'), { imageBase64: fakePhoto('balPhotoBase64') });
+  batch.set(db.doc('petPhotos/pet17'), { imageBase64: fakePhoto('kartopuPhotoBase64') });
+  batch.set(db.doc('userPhotos/owner3'), { imageBase64: fakePhoto('zeynepPhotoBase64') });
+  batch.set(db.doc('petPhotos/pet3'), { imageBase64: fakePhoto('altinPhotoBase64') });
+  batch.set(db.doc('petPhotos/pet12'), { imageBase64: fakePhoto('tarcinPhotoBase64') });
+  batch.set(db.doc('petPhotos/pet18'), { imageBase64: fakePhoto('bademPhotoBase64') });
+  batch.set(db.doc('userPhotos/owner4'), { imageBase64: fakePhoto('elifPhotoBase64') });
+  batch.set(db.doc('petPhotos/pet5'), { imageBase64: fakePhoto('karamelPhotoBase64') });
+  batch.set(db.doc('petPhotos/pet6'), { imageBase64: fakePhoto('limonPhotoBase64') });
+  batch.set(db.doc('petPhotos/pet11'), { imageBase64: fakePhoto('findikPhotoBase64') });
+  batch.set(db.doc('petPhotos/pet7'), { imageBase64: fakePhoto('pasaPhotoBase64') });
+  batch.set(db.doc('petPhotos/pet8'), { imageBase64: fakePhoto('odinPhotoBase64') });
+  batch.set(db.doc('petPhotos/pet13'), { imageBase64: fakePhoto('leylaPhotoBase64') });
+  batch.set(db.doc('petPhotos/pet9'), { imageBase64: fakePhoto('pofudukPhotoBase64') });
+  batch.set(db.doc('petPhotos/pet10'), { imageBase64: fakePhoto('mercanPhotoBase64') });
+  batch.set(db.doc('petPhotos/pet14'), { imageBase64: fakePhoto('maxPhotoBase64') });
+  batch.set(db.doc('userPhotos/owner5'), { imageBase64: fakePhoto('burakPhotoBase64') });
+  batch.set(db.doc('userPhotos/owner6'), { imageBase64: fakePhoto('selinPhotoBase64') });
+  for (let i = 1; i <= 12; i++) {
+    batch.set(db.doc('clinicPhotos/clinic' + i), { imageBase64: fakePhoto('clinic' + i + 'PhotoBase64') });
+  }
   for (const [id, r] of Object.entries(records)) {
     batch.set(db.doc('healthRecords/' + id), r);
     batch.set(db.doc('healthDocuments/' + id), { ownerId: r.ownerId, vetId: r.vetId, imageBase64: tinyImage });

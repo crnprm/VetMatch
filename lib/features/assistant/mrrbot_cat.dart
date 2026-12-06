@@ -1,19 +1,18 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../../core/theme.dart';
-
 // The same cat as the theme toggle (lib/features/shell/theme_toggle.dart),
 // without the sun and moon. Kept as a copy so that file stays untouched.
 
 const _cream = Color(0xFFFDFAF4);
 const _ginger = Color(0xFFE07A2F);
 const _dark = Color(0xFF2B2320);
-const _black = Color(0xFF16161B);
+const _albino = Color(0xFFF7F5F2);
+const _albinoEye = Color(0xFF9CCBEA);
 const _greyLine = Color(0xFF8D93A8);
 
 bool _isNight(BuildContext context) => Theme.of(context).brightness == Brightness.dark;
 
-/// MrrBot's face: calico by day, black with yellow eyes by night.
+/// MrrBot's face: calico by day, a white albino cat with blue eyes by night.
 class MrrBotFace extends StatelessWidget {
   const MrrBotFace({super.key, required this.size});
 
@@ -80,8 +79,8 @@ class CatPaws extends StatelessWidget {
       child: Row(
         mainAxisAlignment: .spaceBetween,
         children: [
-          _Paw(color: night ? _black : _cream, night: night),
-          _Paw(color: night ? _black : _ginger, night: night),
+          _Paw(color: night ? _albino : _cream, night: night),
+          _Paw(color: night ? _albino : _ginger, night: night),
         ],
       ),
     );
@@ -177,7 +176,7 @@ class _FacePainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     canvas.scale(size.width / 48);
-    canvas.drawPath(_head, Paint()..color = night ? _black : _cream);
+    canvas.drawPath(_head, Paint()..color = night ? _albino : _cream);
     if (!night) {
       canvas
         ..save()
@@ -197,7 +196,7 @@ class _FacePainter extends CustomPainter {
     for (final x in [17.0, 31.0]) {
       canvas.drawOval(
         Rect.fromCenter(center: Offset(x, 28), width: 6.6, height: 7.6),
-        Paint()..color = night ? catEyeYellow : _dark,
+        Paint()..color = night ? _albinoEye : _dark,
       );
       if (night) {
         canvas.drawRRect(
@@ -205,7 +204,7 @@ class _FacePainter extends CustomPainter {
             Rect.fromCenter(center: Offset(x, 28), width: 1.4, height: 6),
             const Radius.circular(0.7),
           ),
-          Paint()..color = const Color(0xFF0B0B0F),
+          Paint()..color = const Color(0xFF2E4A63),
         );
       }
     }

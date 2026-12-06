@@ -3,6 +3,7 @@ import 'package:latlong2/latlong.dart';
 import '../models/app_user.dart';
 import '../models/breed_rule.dart';
 import '../models/clinic.dart';
+import '../models/clinic_photo.dart';
 import '../models/health_document.dart';
 import '../models/health_record.dart';
 import '../models/match_request.dart';
@@ -11,6 +12,7 @@ import '../models/pet_photo.dart';
 import '../models/review.dart';
 import '../models/spam_sender.dart';
 import '../models/species.dart';
+import '../models/user_photo.dart';
 import 'fake_photos.dart';
 import 'fake_store.dart';
 
@@ -415,6 +417,32 @@ FakeStore seedFakeStore({DateTime? now}) {
   }
   s.petPhotos['pet1'] = const PetPhoto(petId: 'pet1', imageBase64: pamukPhotoBase64);
   s.petPhotos['pet4'] = const PetPhoto(petId: 'pet4', imageBase64: zeytinPhotoBase64);
+  s.petPhotos['pet16'] = const PetPhoto(petId: 'pet16', imageBase64: griPhotoBase64);
+  s.userPhotos['owner1'] = const UserPhoto(uid: 'owner1', imageBase64: aysePhotoBase64);
+  s.userPhotos['owner2'] = const UserPhoto(uid: 'owner2', imageBase64: mehmetPhotoBase64);
+  s.petPhotos['pet2'] = const PetPhoto(petId: 'pet2', imageBase64: dumanPhotoBase64);
+  s.petPhotos['pet15'] = const PetPhoto(petId: 'pet15', imageBase64: balPhotoBase64);
+  s.petPhotos['pet17'] = const PetPhoto(petId: 'pet17', imageBase64: kartopuPhotoBase64);
+  s.userPhotos['owner3'] = const UserPhoto(uid: 'owner3', imageBase64: zeynepPhotoBase64);
+  s.petPhotos['pet3'] = const PetPhoto(petId: 'pet3', imageBase64: altinPhotoBase64);
+  s.petPhotos['pet12'] = const PetPhoto(petId: 'pet12', imageBase64: tarcinPhotoBase64);
+  s.petPhotos['pet18'] = const PetPhoto(petId: 'pet18', imageBase64: bademPhotoBase64);
+  s.userPhotos['owner4'] = const UserPhoto(uid: 'owner4', imageBase64: elifPhotoBase64);
+  s.petPhotos['pet5'] = const PetPhoto(petId: 'pet5', imageBase64: karamelPhotoBase64);
+  s.petPhotos['pet6'] = const PetPhoto(petId: 'pet6', imageBase64: limonPhotoBase64);
+  s.petPhotos['pet11'] = const PetPhoto(petId: 'pet11', imageBase64: findikPhotoBase64);
+  s.petPhotos['pet7'] = const PetPhoto(petId: 'pet7', imageBase64: pasaPhotoBase64);
+  s.petPhotos['pet8'] = const PetPhoto(petId: 'pet8', imageBase64: odinPhotoBase64);
+  s.petPhotos['pet13'] = const PetPhoto(petId: 'pet13', imageBase64: leylaPhotoBase64);
+  s.petPhotos['pet9'] = const PetPhoto(petId: 'pet9', imageBase64: pofudukPhotoBase64);
+  s.petPhotos['pet10'] = const PetPhoto(petId: 'pet10', imageBase64: mercanPhotoBase64);
+  s.petPhotos['pet14'] = const PetPhoto(petId: 'pet14', imageBase64: maxPhotoBase64);
+  s.userPhotos['owner5'] = const UserPhoto(uid: 'owner5', imageBase64: burakPhotoBase64);
+  s.userPhotos['owner6'] = const UserPhoto(uid: 'owner6', imageBase64: selinPhotoBase64);
+  s.clinicPhotos['clinic1'] = const ClinicPhoto(clinicId: 'clinic1', imageBase64: clinic1PhotoBase64);
+  s.clinicPhotos['clinic2'] = const ClinicPhoto(clinicId: 'clinic2', imageBase64: clinic2PhotoBase64);
+  s.clinicPhotos['clinic3'] = const ClinicPhoto(clinicId: 'clinic3', imageBase64: clinic3PhotoBase64);
+  s.clinicPhotos['clinic4'] = const ClinicPhoto(clinicId: 'clinic4', imageBase64: clinic4PhotoBase64);
 
   void record(HealthRecord r) {
     s.healthRecords[r.id] = r;

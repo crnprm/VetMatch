@@ -10,14 +10,12 @@ final sharedPreferencesProvider = Provider<SharedPreferences>(
 
 const _key = 'themeMode';
 
-/// Follows the phone until the user picks light or dark; the pick is kept on
-/// this device only.
+/// Light until the user picks dark; the pick is kept on this device only.
 class ThemeModeSetting extends Notifier<ThemeMode> {
   @override
   ThemeMode build() => switch (ref.watch(sharedPreferencesProvider).getString(_key)) {
-        'light' => ThemeMode.light,
         'dark' => ThemeMode.dark,
-        _ => ThemeMode.system,
+        _ => ThemeMode.light,
       };
 
   void set(ThemeMode mode) {

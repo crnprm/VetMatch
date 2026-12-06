@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../features/assistant/assistant_screen.dart';
 import '../features/auth/login_screen.dart';
 import '../features/auth/sign_up_screen.dart';
 import '../features/clinics/clinic_detail_screen.dart';
@@ -49,6 +50,7 @@ String matchProfilePath(String myPetId, String otherPetId) =>
     '$matchPath/$myPetId/hayvan/$otherPetId';
 const clinicEditPath = '$profilePath/klinik';
 const notificationsPath = '/bildirimler';
+const assistantPath = '/mrrbot';
 String vetRecordsPath(RecordBox box) => '/belgeler/${box.slug}';
 String vetRecordPath(RecordBox box, String recordId) =>
     '/belgeler/${box.slug}/$recordId';
@@ -164,6 +166,8 @@ GoRouter buildRouter(Ref ref) {
             ],
           ),
           GoRoute(path: notificationsPath, builder: (_, _) => const NotificationsScreen()),
+          // Owners only; the bottom bar, the only way in, is not shown to vets.
+          GoRoute(path: assistantPath, builder: (_, _) => const AssistantScreen()),
           // Vet only: the three boxes on the vet's home page.
           GoRoute(
             path: '/belgeler/:box',

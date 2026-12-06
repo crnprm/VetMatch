@@ -12,12 +12,13 @@ import '../auth/vet_match_logo.dart';
 import '../../providers/vet_providers.dart';
 import '../notifications/notification_providers.dart';
 import '../profile/user_avatar.dart';
+import '../assistant/mrrbot_cat.dart';
 import 'theme_toggle.dart';
 import '../vet/record_box.dart';
 
 /// Frame around every signed-in page: back on the top left, notifications
 /// and profile on the top right,
-/// pets / home / match at the bottom (owners only).
+/// pets / home / MrrBot / match at the bottom (owners only).
 class AppShell extends ConsumerWidget {
   const AppShell({super.key, required this.child});
 
@@ -156,42 +157,37 @@ class _BottomBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final onPets = location.startsWith(petsPath);
-    final onMatch = location.startsWith(matchPath);
     final onHome = location == homePath || location.startsWith(clinicPathPrefix);
+    final onAssistant = location.startsWith(assistantPath);
     return SafeArea(
       child: Padding(
         padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
         child: Row(
+          spacing: 10,
           children: [
-            Expanded(
-              child: _NavButton(
-                label: 'Hayvanlarım',
-                icon: Icons.pets,
-                selected: onPets,
-                onPressed: () => context.go(petsPath),
-              ),
+            _NavButton(
+              tooltip: 'Hayvanlarım',
+              selected: location.startsWith(petsPath),
+              icon: const Icon(Icons.pets),
+              onPressed: () => context.go(petsPath),
             ),
-            const SizedBox(width: 12),
-            onHome
-                ? IconButton.filled(
-                    tooltip: 'Ana sayfa',
-                    onPressed: () => context.go(homePath),
-                    icon: const Icon(Icons.home),
-                  )
-                : IconButton.filledTonal(
-                    tooltip: 'Ana sayfa',
-                    onPressed: () => context.go(homePath),
-                    icon: const Icon(Icons.home_outlined),
-                  ),
-            const SizedBox(width: 12),
-            Expanded(
-              child: _NavButton(
-                label: 'Eşleşme',
-                icon: Icons.favorite_outline,
-                selected: onMatch,
-                onPressed: () => context.go(matchPath),
-              ),
+            _NavButton(
+              tooltip: 'Ana sayfa',
+              selected: onHome,
+              icon: Icon(onHome ? Icons.home : Icons.home_outlined),
+              onPressed: () => context.go(homePath),
+            ),
+            _NavButton(
+              tooltip: 'MrrBot',
+              selected: onAssistant,
+              icon: const MrrBotFace(size: 30),
+              onPressed: () => context.go(assistantPath),
+            ),
+            _NavButton(
+              tooltip: 'Eşleşme',
+              selected: location.startsWith(matchPath),
+              icon: const Icon(Icons.favorite_outline),
+              onPressed: () => context.go(matchPath),
             ),
           ],
         ),
@@ -200,32 +196,33 @@ class _BottomBar extends StatelessWidget {
   }
 }
 
+/// One of four equal boxes; icon only, the name shows on long press.
 class _NavButton extends StatelessWidget {
   const _NavButton({
-    required this.label,
+    required this.tooltip,
     required this.icon,
     required this.selected,
     required this.onPressed,
   });
 
-  final String label;
-  final IconData icon;
+  final String tooltip;
+  final Widget icon;
   final bool selected;
   final VoidCallback onPressed;
 
   @override
   Widget build(BuildContext context) {
-    final content = Row(
-      mainAxisAlignment: .center,
-      children: [
-        Icon(icon, size: 18),
-        const SizedBox(width: 6),
-        Flexible(child: Text(label, overflow: TextOverflow.ellipsis)),
-      ],
+    final style = FilledButton.styleFrom(
+      minimumSize: const Size.fromHeight(48),
+      padding: EdgeInsets.zero,
     );
-    final style = FilledButton.styleFrom(minimumSize: const Size.fromHeight(48));
-    return selected
-        ? FilledButton(onPressed: onPressed, style: style, child: content)
-        : FilledButton.tonal(onPressed: onPressed, style: style, child: content);
+    return Expanded(
+      child: Tooltip(
+        message: tooltip,
+        child: selected
+            ? FilledButton(onPressed: onPressed, style: style, child: icon)
+            : FilledButton.tonal(onPressed: onPressed, style: style, child: icon),
+      ),
+    );
   }
 }

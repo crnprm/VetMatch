@@ -206,6 +206,11 @@ class _RequestActionsState extends ConsumerState<RequestActions> {
     );
   }
 
+  void _allowResend() => _run(
+        () => ref.read(matchRepositoryProvider).allowResend(_r.id),
+        '30 gün beklemeden tekrar istek gönderebilir.',
+      );
+
   @override
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
@@ -268,7 +273,24 @@ class _RequestActionsState extends ConsumerState<RequestActions> {
         }
         return ContactRow(uid: widget.incoming ? _r.fromOwnerId : _r.toOwnerId);
       case MatchStatus.rejected:
-        return Text('Reddedildi', style: TextStyle(color: colors.error));
+        final rejected = Text('Reddedildi', style: TextStyle(color: colors.error));
+        // Only the one who rejected can lift the 30-day wait.
+        if (!widget.incoming || widget.compact) return rejected;
+        if (_r.resendAllowed) {
+          return Text(
+            'Reddedildi. Tekrar istek gönderebilir.',
+            style: TextStyle(color: colors.onSurfaceVariant),
+          );
+        }
+        return Row(
+          children: [
+            Expanded(child: rejected),
+            TextButton(
+              onPressed: _busy ? null : _allowResend,
+              child: const Text('Tekrar istemesine izin ver'),
+            ),
+          ],
+        );
       case MatchStatus.cancelled:
         return Text('İptal edildi', style: TextStyle(color: colors.onSurfaceVariant));
       case MatchStatus.withdrawn:

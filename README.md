@@ -10,7 +10,7 @@
 
 > Yakındaki veteriner klinikleri bulmayı ve veteriner onaylı sağlık testlerine dayalı, güvenli bir eşleştirme sistemini tek uygulamada birleştiren Android uygulaması.
 
-**Durum:** Proje Raporu · 6 Kasım 2026 · Hazırlayanlar: Toprak Budunoğlu 02230202066 / Ceren Parmaksız 02230202070
+**Durum:** Proje Raporu · 6 Kasım 2026 · Hazırlayanlar: Toprak Budunoğlu / Ceren Parmaksız
 
 ### İçindekiler
 
@@ -36,13 +36,15 @@ Ders kapsamında tüm veriler (klinikler, veteriner hesapları, demo hayvanlar) 
 Arayüz Flutter, sunucu tarafı Firebase; hedef platform yalnızca Android.
 
 | Katman | Seçim |
-|---|---|---|
-| Arayüz | **Flutter** (Dart) | 
-| Kimlik doğrulama | **Firebase Auth** | 
-| Veritabanı | **Cloud Firestore** | 
-| Dosya depolama | **Firebase Storage** | 
-| Harita | **flutter_map** (OpenStreetMap) | 
-| İletişim | **url_launcher** | 
+|---|---|
+| Arayüz | **Flutter** (Dart) |
+| Durum yönetimi | **Riverpod** (elle yazılmış provider'lar) |
+| Kimlik doğrulama | **Firebase Auth** |
+| Veritabanı | **Cloud Firestore** |
+| Sağlık belgeleri | Firestore'da sıkıştırılmış görsel (base64), ayrı koleksiyonda (ADR-001) |
+| Yapay zeka asistanı | **OpenRouter** üzerinden ücretsiz model (ADR-002) |
+| Harita | **flutter_map** (OpenStreetMap) |
+| İletişim | **url_launcher** |
 | Sürüm kontrolü | **Git + GitHub** |
 
 - Cloud Functions kullanılmayacak. Uygunluk süresi, sorgularda geçerlilik tarihine bakılarak kontrol edilecek. Mesafe hesabı telefonda yapılacak.
@@ -82,7 +84,7 @@ Ders kapsamında iki rol var; her veteriner hesabı bir kliniğe bağlıdır.
 | `clinics` | ad, konum, bakılan türler, imkânlar |
 | `clinics/reviews` | yazan kullanıcı, puan, yorum, tarih |
 | `pets` | sahip, tür, ırk, cinsiyet, doğum tarihi, kısırlaştırılmış mı, çip no, aktif mi |
-| `healthRecords` | hayvan, test türü, belge yolu, seçilen veteriner, durum, red sebebi, geçerlilik tarihi |
+| `healthRecords` | hayvan, test türü, belge görseli (ayrı koleksiyonda), seçilen veteriner, durum, red sebebi, geçerlilik tarihi |
 | `breedRules` | ırk, zorunlu testler, testlerin geçerlilik süresi, yaş sınırları |
 | `matchRequests` | gönderen hayvan, alan hayvan, durum, tarih |
 
@@ -138,6 +140,7 @@ Arayüzde "kaydı kaldır" düğmesi; arka planda hayvan pasif yapılır, bekley
 **İş bölümü:** Bir kişi veteriner bulma tarafını (harita, filtre, klinik, yorum), diğeri hayvan ve eşleştirme tarafını (profil, belge, onay, kurallar, istekler) üstlenir.
 
 **Demo senaryosu:** Sfenks sahibi ekokardiyografi yapan bir klinik bulur, raporunu yükler, veteriner onaylar, kedi havuza düşer, uygun bir adaya istek gönderilir ve kabul edilir.
+
 ---
 
 <a id="english"></a>
@@ -146,7 +149,7 @@ Arayüzde "kaydı kaldır" düğmesi; arka planda hayvan pasif yapılır, bekley
 
 > An Android app that combines finding nearby veterinary clinics with a safe breeding-match system based on vet-approved health tests.
 
-**Status:**Project Report · 6 November 2026 · Prepared by: Toprak Budunoğlu 02230202066 / Ceren Parmaksız 02230202070
+**Status:** Project Report · 6 November 2026 · Prepared by: Toprak Budunoğlu / Ceren Parmaksız
 
 ### Contents
 
@@ -171,19 +174,20 @@ For the course, all data (clinics, vet accounts, demo animals) will be fake and 
 
 Flutter for the UI, Firebase for the backend; Android is the only target platform.
 
-| Layer | Choice | 
-|---|---|---|
-| UI | **Flutter** (Dart) | 
-| Authentication | **Firebase Auth** | 
-| Database | **Cloud Firestore** | 
-| File storage | **Firebase Storage** | 
-| Maps | **flutter_map** (OpenStreetMap) | 
-| Contact | **url_launcher** | 
+| Layer | Choice |
+|---|---|
+| UI | **Flutter** (Dart) |
+| State management | **Riverpod** (hand-written providers) |
+| Authentication | **Firebase Auth** |
+| Database | **Cloud Firestore** |
+| Health documents | Compressed images (base64) in Firestore, in a separate collection (ADR-001) |
+| AI assistant | Free model via **OpenRouter** (ADR-002) |
+| Maps | **flutter_map** (OpenStreetMap) |
+| Contact | **url_launcher** |
 | Version control | **Git + GitHub** |
 
 - Cloud Functions will not be used. Eligibility expiry will be checked in queries by looking at the validity date. Distance will be calculated on the phone.
 - The demo will run on the Android emulator.
->
 
 ### 3. Scope
 
@@ -219,7 +223,7 @@ There are two roles for the course; every vet account is linked to a clinic.
 | `clinics` | name, location, species treated, capabilities |
 | `clinics/reviews` | author, rating, comment, date |
 | `pets` | owner, species, breed, sex, date of birth, neutered, chip no., active |
-| `healthRecords` | pet, test type, document path, selected vet, status, rejection reason, valid until |
+| `healthRecords` | pet, test type, document image (in a separate collection), selected vet, status, rejection reason, valid until |
 | `breedRules` | breed, required tests, test validity periods, age limits |
 | `matchRequests` | sending pet, receiving pet, status, date |
 

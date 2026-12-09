@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../data/models/clinic.dart';
 import '../../data/models/species.dart';
+import '../../providers/repository_providers.dart';
 
 /// Chips chosen on the home page. A clinic stays when it treats every chosen
 /// species and offers every chosen capability.
@@ -31,10 +32,14 @@ class ClinicFilter {
       set.contains(value) ? ({...set}..remove(value)) : {...set, value};
 }
 
-/// Kept while the app runs, so it survives switching tabs; not saved.
+/// Kept while signed in, so it survives switching tabs; not saved.
 class ClinicFilterNotifier extends Notifier<ClinicFilter> {
   @override
-  ClinicFilter build() => const ClinicFilter();
+  ClinicFilter build() {
+    // Starts empty again when another account signs in.
+    ref.watch(authStateProvider.select((uid) => uid.value));
+    return const ClinicFilter();
+  }
 
   void toggleSpecies(Species s) => state = state.toggleSpecies(s);
 

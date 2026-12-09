@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../data/models/app_user.dart';
+import '../../providers/repository_providers.dart';
 
 /// Where candidates' owners should live: provinces mapped to their chosen
 /// districts, an empty set meaning the whole province. No provinces means
@@ -92,10 +93,14 @@ class PlaceSelection {
   }
 }
 
-/// Kept while the app runs and shared by all your pets; not saved.
+/// Kept while signed in and shared by all your pets; not saved.
 class LocationFilterNotifier extends Notifier<LocationFilter> {
   @override
-  LocationFilter build() => const LocationFilter();
+  LocationFilter build() {
+    // Starts empty again when another account signs in.
+    ref.watch(authStateProvider.select((uid) => uid.value));
+    return const LocationFilter();
+  }
 
   void set(LocationFilter filter) => state = filter;
 }

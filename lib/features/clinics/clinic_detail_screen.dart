@@ -290,7 +290,8 @@ class _ReviewFormState extends ConsumerState<_ReviewForm> {
       await ref.read(reviewRepositoryProvider).saveReview(Review(
             clinicId: widget.clinic.id,
             authorId: user.id,
-            authorName: maskSurname(user.name),
+            // Stored in full (the rules check it); masked when shown.
+            authorName: user.name,
             rating: _rating,
             comment: _comment.text.trim(),
             createdAt: DateTime.now(),

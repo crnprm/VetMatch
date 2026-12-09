@@ -21,6 +21,7 @@ class BlockedScreen extends ConsumerWidget {
         _ActionButton(
           label: 'Engeli kaldır',
           done: 'Engel kaldırıldı.',
+          confirm: 'Bu kişi sana yeniden eşleşme isteği gönderebilecek.',
           action: (me) => ref.read(blockRepositoryProvider).unblock(me, uid),
         ),
       ],
@@ -126,12 +127,16 @@ class _ActionButton extends ConsumerStatefulWidget {
     required this.done,
     required this.action,
     this.outlined = false,
+    this.confirm,
   });
 
   final String label;
   final String done;
   final Future<void> Function(String myUid) action;
   final bool outlined;
+
+  /// When set, asked in a dialog before the action runs.
+  final String? confirm;
 
   @override
   ConsumerState<_ActionButton> createState() => _ActionButtonState();
@@ -143,6 +148,27 @@ class _ActionButtonState extends ConsumerState<_ActionButton> {
   Future<void> _run() async {
     final me = ref.read(authStateProvider).value;
     if (_busy || me == null) return;
+    final confirm = widget.confirm;
+    if (confirm != null) {
+      final ok = await showDialog<bool>(
+        context: context,
+        builder: (context) => AlertDialog(
+          title: Text('${widget.label}?'),
+          content: Text(confirm),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(context, false),
+              child: const Text('Vazgeç'),
+            ),
+            TextButton(
+              onPressed: () => Navigator.pop(context, true),
+              child: Text(widget.label),
+            ),
+          ],
+        ),
+      );
+      if (ok != true || !mounted) return;
+    }
     setState(() => _busy = true);
     final messenger = ScaffoldMessenger.of(context);
     try {

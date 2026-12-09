@@ -67,7 +67,8 @@ class ProfileScreen extends ConsumerWidget {
         InfoGroup(children: [
           InfoRow('Telefon', contact?.phone ?? none),
           InfoRow('İl / İlçe', _place(user) ?? none),
-          InfoRow('Açık adres', contact?.address ?? none),
+          if (contact?.address?.trim().isNotEmpty ?? false)
+            InfoRow('Açık adres', contact!.address!),
         ]),
         Padding(
           padding: const EdgeInsets.only(top: 8, left: 4),

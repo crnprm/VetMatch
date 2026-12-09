@@ -137,6 +137,9 @@ class _UploadFormState extends ConsumerState<_UploadForm> {
       _saving = true;
       _error = null;
     });
+    // Taken before the await: once the record is saved this form can be
+    // replaced by the "already sent" message, and its context is gone.
+    final router = GoRouter.of(context);
     try {
       await ref.read(healthRepositoryProvider).submitRecord(
             petId: widget.pet.id,
@@ -146,7 +149,7 @@ class _UploadFormState extends ConsumerState<_UploadForm> {
             clinicId: _clinicId!,
             imageBase64: _imageBase64!,
           );
-      if (mounted) context.pop();
+      router.pop();
       return;
     } on RepositoryException catch (e) {
       _error = e.message;

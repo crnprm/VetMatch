@@ -64,6 +64,7 @@ class _PetFormState extends ConsumerState<_PetForm> {
   late bool _neutered = widget.initial?.neutered ?? false;
   String? _newPhoto;
   String? _photoError;
+  String? _chipTaken;
   String? _error;
   bool _saving = false;
 
@@ -125,6 +126,16 @@ class _PetFormState extends ConsumerState<_PetForm> {
     final repo = ref.read(petRepositoryProvider);
     try {
       final initial = widget.initial;
+      if (_asksChip &&
+          await repo.isChipInUse(_chipNo.text.trim(), exceptPetId: initial?.id)) {
+        if (mounted) {
+          setState(() {
+            _chipTaken = 'Bu çip numarası başka bir hayvana kayıtlı.';
+            _saving = false;
+          });
+        }
+        return;
+      }
       if (initial == null) {
         final id = await repo.addPet(Pet(
           id: '',
@@ -340,11 +351,15 @@ class _PetFormState extends ConsumerState<_PetForm> {
             gap,
             TextFormField(
               controller: _chipNo,
-              decoration: const InputDecoration(
+              decoration: InputDecoration(
                 labelText: 'Çip numarası',
                 helperText: '15 haneli mikroçip numarası',
-                border: OutlineInputBorder(),
+                errorText: _chipTaken,
+                border: const OutlineInputBorder(),
               ),
+              onChanged: (_) {
+                if (_chipTaken != null) setState(() => _chipTaken = null);
+              },
               keyboardType: TextInputType.number,
               maxLength: 15,
               validator: (v) => RegExp(r'^\d{15}$').hasMatch((v ?? '').trim())

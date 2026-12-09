@@ -10,6 +10,7 @@ import '../../core/router.dart';
 import '../../data/models/health_record.dart';
 import '../../data/models/match_request.dart';
 import '../../data/models/pet.dart';
+import '../../domain/match_rules.dart';
 import '../../providers/match_providers.dart';
 import '../../providers/pet_providers.dart';
 import '../../providers/repository_providers.dart';
@@ -274,15 +275,39 @@ class _BottomActionsState extends ConsumerState<_BottomActions> {
     if (outgoing != null) {
       return RequestActions(key: ValueKey(outId), request: outgoing, incoming: false);
     }
+    final skip = OutlinedButton(
+      onPressed: _busy ? null : _skip,
+      style: OutlinedButton.styleFrom(minimumSize: const Size.fromHeight(48)),
+      child: const Text('Geç'),
+    );
+    // A rejected request can't be sent again until the wait is over, unless
+    // the receiver allowed it.
+    final rejected = ref
+        .watch(outgoingRequestsProvider)
+        .value
+        ?.where((r) => r.id == outId && r.status == MatchStatus.rejected)
+        .firstOrNull;
+    if (rejected != null && !canSend(rejected, DateTime.now())) {
+      final theme = Theme.of(context);
+      return Column(
+        crossAxisAlignment: .stretch,
+        mainAxisSize: .min,
+        children: [
+          Text(
+            'İsteğin reddedildi. ${formatDate(rejected.rejectedAt!.add(resendWait))} '
+            'tarihinden sonra tekrar gönderebilirsin.',
+            textAlign: .center,
+            style: theme.textTheme.bodyMedium
+                ?.copyWith(color: theme.colorScheme.onSurfaceVariant),
+          ),
+          const SizedBox(height: 12),
+          skip,
+        ],
+      );
+    }
     return Row(
       children: [
-        Expanded(
-          child: OutlinedButton(
-            onPressed: _busy ? null : _skip,
-            style: OutlinedButton.styleFrom(minimumSize: const Size.fromHeight(48)),
-            child: const Text('Geç'),
-          ),
-        ),
+        Expanded(child: skip),
         const SizedBox(width: 12),
         Expanded(
           child: FilledButton(

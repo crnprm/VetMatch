@@ -13,6 +13,7 @@ import '../../providers/match_providers.dart';
 import '../../providers/repository_providers.dart';
 import '../../providers/session_providers.dart';
 import '../common/place_field.dart';
+import '../common/phone_validator.dart';
 import 'user_avatar.dart';
 
 /// Waits for the user and their contact details, then shows the form.
@@ -168,10 +169,7 @@ class _ProfileFormState extends ConsumerState<_ProfileForm> {
               border: border,
             ),
             keyboardType: TextInputType.phone,
-            validator: (v) {
-              final digits = (v ?? '').replaceAll(RegExp(r'\D'), '');
-              return digits.length < 10 ? 'Geçerli bir telefon numarası yaz.' : null;
-            },
+            validator: phoneError,
           ),
           gap,
           PlaceField(

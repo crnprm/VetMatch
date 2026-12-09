@@ -16,6 +16,9 @@ abstract interface class PetRepository {
   /// Active pets of a breed; candidate filtering happens on the phone.
   Stream<List<Pet>> watchActivePetsOfBreed(String breed);
 
+  /// Whether an active pet other than [exceptPetId] already has [chipNo].
+  Future<bool> isChipInUse(String chipNo, {String? exceptPetId});
+
   /// Returns the new pet id. [pet]'s id is ignored.
   Future<String> addPet(Pet pet);
 

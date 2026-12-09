@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../core/router.dart';
 import '../../data/repositories/repository_exception.dart';
 import '../../providers/repository_providers.dart';
+import '../common/phone_validator.dart';
 import 'auth_background.dart';
 import 'login_screen.dart';
 import 'vet_match_logo.dart';
@@ -155,15 +156,7 @@ class _SignUpScreenState extends ConsumerState<SignUpScreen> {
                           keyboardType: TextInputType.phone,
                           textInputAction: TextInputAction.next,
                           autofillHints: const [AutofillHints.telephoneNumber],
-                          validator: (v) {
-                            final digits = (v ?? '').replaceAll(
-                              RegExp(r'\D'),
-                              '',
-                            );
-                            return digits.length < 10
-                                ? 'Geçerli bir telefon numarası yaz.'
-                                : null;
-                          },
+                          validator: phoneError,
                         ),
                         gap,
                         TextFormField(

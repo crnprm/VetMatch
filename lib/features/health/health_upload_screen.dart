@@ -9,6 +9,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../core/image_limits.dart';
 import '../../data/models/breed_rule.dart';
 import '../../data/models/clinic.dart';
+import '../../data/models/health_record.dart';
 import '../../data/models/pet.dart';
 import '../../data/repositories/repository_exception.dart';
 import '../../providers/pet_providers.dart';
@@ -37,15 +38,55 @@ class HealthUploadScreen extends ConsumerWidget {
     if (rule == null || rule.requiredTests.isEmpty) {
       return const Center(child: Text('Bu ırk için gerekli test tanımlı değil.'));
     }
-    return _UploadForm(pet: pet, rule: rule);
+    if (pet.neutered) {
+      return const Center(
+        child: Padding(
+          padding: EdgeInsets.all(24),
+          child: Text(
+            'Kısırlaştırılmış hayvanlar eşleşmeye katılamadığı için belge yüklenmez.',
+            textAlign: .center,
+          ),
+        ),
+      );
+    }
+    final records = ref.watch(petRecordsProvider(petId));
+    if (records.isLoading) {
+      return const Center(child: CircularProgressIndicator());
+    }
+    final tests = uploadableTests(rule, records.value ?? const [], DateTime.now());
+    if (tests.isEmpty) {
+      return const Center(
+        child: Padding(
+          padding: EdgeInsets.all(24),
+          child: Text(
+            'Her test için bir belge zaten onay bekliyor ya da onaylı ve geçerli.',
+            textAlign: .center,
+          ),
+        ),
+      );
+    }
+    return _UploadForm(pet: pet, tests: tests);
   }
 }
 
+/// Tests of [rule] a new report can be sent for: none pending and none
+/// approved and still valid, so the vet doesn't get the same test twice.
+List<String> uploadableTests(BreedRule rule, List<HealthRecord> records, DateTime now) => [
+      for (final t in rule.requiredTests)
+        if (!records.any((r) =>
+            r.testType == t.testType &&
+            (r.status == HealthStatus.pending ||
+                (r.status == HealthStatus.approved &&
+                    r.validUntil != null &&
+                    r.validUntil!.isAfter(now)))))
+          t.testType,
+    ];
+
 class _UploadForm extends ConsumerStatefulWidget {
-  const _UploadForm({required this.pet, required this.rule});
+  const _UploadForm({required this.pet, required this.tests});
 
   final Pet pet;
-  final BreedRule rule;
+  final List<String> tests;
 
   @override
   ConsumerState<_UploadForm> createState() => _UploadFormState();
@@ -54,9 +95,7 @@ class _UploadForm extends ConsumerStatefulWidget {
 class _UploadFormState extends ConsumerState<_UploadForm> {
   final _formKey = GlobalKey<FormState>();
   // Preselected when the breed needs only one test.
-  late String? _testType = widget.rule.requiredTests.length == 1
-      ? widget.rule.requiredTests.single.testType
-      : null;
+  late String? _testType = widget.tests.length == 1 ? widget.tests.single : null;
   String? _clinicId;
   String? _vetId;
   Uint8List? _imageBytes;
@@ -154,10 +193,10 @@ class _UploadFormState extends ConsumerState<_UploadForm> {
               border: OutlineInputBorder(),
             ),
             items: [
-              for (final t in widget.rule.requiredTests)
+              for (final t in widget.tests)
                 DropdownMenuItem(
-                  value: t.testType,
-                  child: Text(testLabel(t.testType), overflow: TextOverflow.ellipsis),
+                  value: t,
+                  child: Text(testLabel(t), overflow: TextOverflow.ellipsis),
                 ),
             ],
             onChanged: (t) => setState(() => _testType = t),

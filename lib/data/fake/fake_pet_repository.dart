@@ -32,6 +32,10 @@ class FakePetRepository implements PetRepository {
       ]);
 
   @override
+  Future<bool> isChipInUse(String chipNo, {String? exceptPetId}) async =>
+      _s.pets.values.any((p) => p.active && p.chipNo == chipNo && p.id != exceptPetId);
+
+  @override
   Future<String> addPet(Pet pet) async {
     final id = _s.newId('pet');
     _s.pets[id] = Pet.fromMap(id, pet.toMap());

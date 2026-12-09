@@ -12,6 +12,7 @@ import '../../providers/repository_providers.dart';
 import '../../providers/session_providers.dart';
 import '../../providers/transfer_providers.dart';
 import '../clinics/clinic_labels.dart';
+import '../health/health_upload_screen.dart';
 import '../common/grouped.dart';
 import 'pet_avatar.dart';
 import 'pet_labels.dart';
@@ -158,8 +159,14 @@ class _HealthRecords extends ConsumerWidget {
         clinics.where((c) => c.id == id).firstOrNull?.name ?? '';
     final rule = ref.watch(breedRulesProvider).value?[pet.breed];
     final needsTests = rule != null && rule.requiredTests.isNotEmpty;
+    final records = ref.watch(petRecordsProvider(pet.id));
+    // Hidden for neutered pets, which can't be matched, and while every test
+    // already has a pending or valid report.
+    final canUpload = needsTests &&
+        !pet.neutered &&
+        uploadableTests(rule, records.value ?? const [], DateTime.now()).isNotEmpty;
 
-    final rows = switch (ref.watch(petRecordsProvider(pet.id))) {
+    final rows = switch (records) {
       AsyncData(value: final list) when list.isEmpty =>
         [const Text('Henüz sağlık belgesi yok.')],
       AsyncData(value: final list) => [
@@ -175,15 +182,17 @@ class _HealthRecords extends ConsumerWidget {
       children: [
         SectionHeader(
           title: 'Sağlık belgeleri',
-          action: needsTests ? 'Belge yükle' : null,
+          action: canUpload ? 'Belge yükle' : null,
           onAction: () => context.go(uploadHealthPath(pet.id)),
         ),
         InfoGroup(children: rows),
-        if (!needsTests)
+        if (!needsTests || pet.neutered)
           Padding(
             padding: const EdgeInsets.only(top: 8, left: 4),
             child: Text(
-              'Bu ırk için gerekli test tanımlı değil.',
+              !needsTests
+                  ? 'Bu ırk için gerekli test tanımlı değil.'
+                  : 'Kısırlaştırılmış hayvanlar eşleşmeye katılamadığı için belge yüklenmez.',
               style: Theme.of(context).textTheme.bodySmall,
             ),
           ),

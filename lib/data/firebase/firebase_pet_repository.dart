@@ -35,6 +35,12 @@ class FirebasePetRepository implements PetRepository {
       _pet);
 
   @override
+  Future<bool> isChipInUse(String chipNo, {String? exceptPetId}) async {
+    final q = await _db.collection('pets').where('chipNo', isEqualTo: chipNo).get();
+    return q.docs.any((d) => d.id != exceptPetId && d.data()['active'] == true);
+  }
+
+  @override
   Future<String> addPet(Pet pet) async {
     final ref = _db.collection('pets').doc();
     await ref.set(encode(pet.toMap()));

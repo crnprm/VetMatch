@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../data/models/clinic.dart';
 import '../../providers/repository_providers.dart';
 import '../../providers/session_providers.dart';
+import '../common/phone_validator.dart';
 
 /// Phone, address and opening hours of the signed-in vet's clinic.
 class ClinicEditScreen extends ConsumerWidget {
@@ -94,10 +95,7 @@ class _ClinicFormState extends ConsumerState<_ClinicForm> {
             autovalidateMode: AutovalidateMode.onUserInteraction,
             decoration: const InputDecoration(labelText: 'Telefon', border: border),
             keyboardType: TextInputType.phone,
-            validator: (v) {
-              final digits = (v ?? '').replaceAll(RegExp(r'\D'), '');
-              return digits.length < 10 ? 'Geçerli bir telefon numarası yaz.' : null;
-            },
+            validator: phoneError,
           ),
           gap,
           TextFormField(

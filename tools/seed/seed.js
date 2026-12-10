@@ -219,9 +219,12 @@ async function main() {
   for (let i = 1; i <= 12; i++) {
     batch.set(db.doc('clinicPhotos/clinic' + i), { imageBase64: fakePhoto('clinic' + i + 'PhotoBase64') });
   }
+  // The pending records get a fictional report the vet can read; the rest keep the 1x1 image.
+  const reportImages = { record4: 'altinEyeReportBase64', record8: 'pasaPkdReportBase64' };
   for (const [id, r] of Object.entries(records)) {
     batch.set(db.doc('healthRecords/' + id), r);
-    batch.set(db.doc('healthDocuments/' + id), { ownerId: r.ownerId, vetId: r.vetId, imageBase64: tinyImage });
+    const image = reportImages[id] ? fakePhoto(reportImages[id]) : tinyImage;
+    batch.set(db.doc('healthDocuments/' + id), { ownerId: r.ownerId, vetId: r.vetId, imageBase64: image });
   }
   const sent = ts(hoursAgo(5));
   batch.set(db.doc('matchRequests/pet2_pet1'), {

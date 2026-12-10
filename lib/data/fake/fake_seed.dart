@@ -444,13 +444,13 @@ FakeStore seedFakeStore({DateTime? now}) {
   s.clinicPhotos['clinic3'] = const ClinicPhoto(clinicId: 'clinic3', imageBase64: clinic3PhotoBase64);
   s.clinicPhotos['clinic4'] = const ClinicPhoto(clinicId: 'clinic4', imageBase64: clinic4PhotoBase64);
 
-  void record(HealthRecord r) {
+  void record(HealthRecord r, {String image = _tinyImage}) {
     s.healthRecords[r.id] = r;
     s.healthDocuments[r.id] = HealthDocument(
       recordId: r.id,
       ownerId: r.ownerId,
       vetId: r.vetId,
-      imageBase64: _tinyImage,
+      imageBase64: image,
     );
   }
 
@@ -482,7 +482,7 @@ FakeStore seedFakeStore({DateTime? now}) {
     clinicId: 'clinic2',
     status: HealthStatus.pending,
     createdAt: t.subtract(const Duration(days: 1)),
-  ));
+  ), image: altinEyeReportBase64);
   record(approved('record5', 'pet5', 'owner4', 'hcm_echo', 'vet1', 'clinic1', 12));
   record(approved('record6', 'pet5', 'owner4', 'pkd_dna', 'vet1', 'clinic1', 240));
   record(approved('record7', 'pet7', 'owner5', 'hcm_echo', 'vet1', 'clinic1', 12));
@@ -495,7 +495,7 @@ FakeStore seedFakeStore({DateTime? now}) {
     clinicId: 'clinic1',
     status: HealthStatus.pending,
     createdAt: t.subtract(const Duration(hours: 20)),
-  ));
+  ), image: pasaPkdReportBase64);
   record(approved('record9', 'pet8', 'owner5', 'hip_elbow', 'vet2', 'clinic2', 96));
   record(approved('record10', 'pet8', 'owner5', 'eye_exam', 'vet2', 'clinic2', 12));
   record(approved('record11', 'pet9', 'owner6', 'dental_exam', 'vet3', 'clinic4', 12));

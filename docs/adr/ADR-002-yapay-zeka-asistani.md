@@ -15,7 +15,7 @@ Kısıtlar:
 
 ## Karar
 
-- Model: OpenRouter üzerinden `baidu/ernie-5.5-flash-preview:free`, `http` paketiyle doğrudan telefondan çağrılır. Model adı tek bir sabitte durur (`OpenRouterAssistantRepository.model`).
+- Model: OpenRouter üzerinden `nvidia/nemotron-3.5-super-vl:free`, `http` paketiyle doğrudan telefondan çağrılır. Model adı tek bir sabitte durur (`OpenRouterAssistantRepository.model`). İlk seçilen `baidu/ernie-5.5-flash-preview:free` Aralık 2026'da ücretli olup ücretsiz listeden kalktı (OpenRouter 404 dönüyordu); 10 Aralık'ta Nemotron'a geçildi.
 - Veri modele araç çağırma (tool calling) ile değil, her soruda sistem mesajına yazılarak verilir: kullanıcının hayvanları, uygunluk sorunları (`lib/domain/eligibility.dart` ile hesaplanmış), geçerli testleri, eksik testleri yapabilen en yakın klinikler ve klinik listesi. Veri küçük olduğu için bu daha basit ve daha güvenilir; model tarih hesabı yapmaz.
 - Testi yapabilen klinik, testin gerektirdiği imkândan bulunur (`lib/domain/test_clinics.dart`).
 - Sadece hayvan sahiplerine açık. Sohbet sadece telefon belleğinde tutulur, Firestore'a yazılmaz; başka kullanıcı giriş yapınca sıfırlanır.

@@ -13,7 +13,7 @@ class OpenRouterAssistantRepository implements AssistantRepository {
   OpenRouterAssistantRepository({http.Client? client, this.apiKey = openRouterApiKey})
       : _client = client ?? http.Client();
 
-  static const model = 'baidu/ernie-5.5-flash-preview:free';
+  static const model = 'nvidia/nemotron-3.5-super-vl:free';
   static final _endpoint = Uri.parse('https://openrouter.ai/api/v1/chat/completions');
 
   final http.Client _client;

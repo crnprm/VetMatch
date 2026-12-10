@@ -17,6 +17,7 @@ Flutter projesi, Firebase bağlantısı ve emülatör ayarları repoda hazır. �
 | Git | Windows'ta [Git for Windows](https://git-scm.com/download/win); Git Bash da onunla gelir. |
 | Flutter (stable) | Dart 3.14 veya üstü. `flutter doctor` ile kontrol et; sadece "Flutter" ve "Android toolchain" satırlarının yeşil olması yeterli. |
 | Android Studio | Android SDK, lisanslar (`flutter doctor --android-licenses`) ve en az bir Android emülatörü (AVD). |
+| Android NDK | Sürüm **28.2.13676358** (Flutter bu sürümü istiyor; 30.0 ile derleme hata veriyor). Android Studio → Settings → Languages & Frameworks → Android SDK → SDK Tools → "NDK (Side by side)" → sağ alttaki "Show Package Details" ile 28.2.13676358'i seç. Gradle ilk derlemede eksikse kendisi de indirmeye çalışır. |
 | Node.js | 20 veya üstü. `firebase-tools`, `firestore-tests/` ve `tools/seed/` için. |
 | Firebase CLI | `npm install -g firebase-tools` |
 | Java (JDK) | 21 veya üstü. Firestore emülatörü Java ile çalışır; `java -version` ile kontrol et. |
@@ -73,17 +74,28 @@ flutter run --dart-define=USE_FAKE=true
 
 Uygulama bellekte tutulan kurgusal veriyle açılır, Firebase'e bağlanmaz; uygulama kapanınca yapılan değişiklikler silinir. Hesapların hepsinin şifresi `test1234`:
 
-| E-posta | Kim | Senaryodaki yeri |
+| E-posta | Kim | Hayvanları ve senaryodaki yeri |
 |---|---|---|
-| `sahip1@vetmatch.test` | Ayşe (sahip) | Sfenks Pamuk, uygun; gelen bir eşleşme isteği var; spam kutusunda bir kişi var |
-| `sahip2@vetmatch.test` | Mehmet (sahip) | Sfenks Duman, uygun; Pamuk'a istek göndermiş |
-| `sahip3@vetmatch.test` | Zeynep (sahip) | Golden Retriever Altın; göz muayenesi onay bekliyor |
+| `sahip1@vetmatch.test` | Ayşe (sahip) | Sfenks Pamuk, uygun, gelen bir eşleşme isteği var; melez Zeytin, kısırlaştırılmış; British Shorthair Gri, uygun. Spam kutusunda bir kişi var |
+| `sahip2@vetmatch.test` | Mehmet (sahip) | Sfenks Duman, uygun, Pamuk'a istek göndermiş; Golden Retriever Bal ve Hollanda Lop Kartopu, uygun |
+| `sahip3@vetmatch.test` | Zeynep (sahip) | Golden Retriever Altın, göz muayenesi onay bekliyor; Sfenks Tarçın ve Hollanda Lop Badem, uygun |
 | `sahip4@vetmatch.test` | Elif (sahip) | British Shorthair Karamel, uygun; muhabbet kuşu Limon; Hollanda Lop Fındık, uygun |
-| `sahip5@vetmatch.test` | Burak (sahip) | British Shorthair Paşa, PKD1 testi onay bekliyor; Golden Retriever Odin, uygun |
-| `sahip6@vetmatch.test` | Selin (sahip) | Hollanda Lop Pofuduk, uygun (Fındık'la eşleşebilir); palyaço balığı Mercan |
+| `sahip5@vetmatch.test` | Burak (sahip) | British Shorthair Paşa, PKD1 testi onay bekliyor; Golden Retriever Odin ve Sfenks Leyla, uygun |
+| `sahip6@vetmatch.test` | Selin (sahip) | Hollanda Lop Pofuduk, uygun; palyaço balığı Mercan; Golden Retriever Max, uygun |
 | `vet1@vetmatch.test` | Dr. Ece Kaya (veteriner) | Kayısı Veteriner Kliniği; Paşa'nın PKD1 testi onay bekliyor |
-| `vet2@vetmatch.test` | Dr. Can Demir (veteriner) | Fırat Hayvan Hastanesi; bekleyen bir belgesi var |
+| `vet2@vetmatch.test` | Dr. Can Demir (veteriner) | Fırat Hayvan Hastanesi; Altın'ın göz muayenesi onay bekliyor |
 | `vet3@vetmatch.test` | Dr. Deniz Yıldız (veteriner) | Beydağı Egzotik Hayvan Kliniği |
+| `vet4@vetmatch.test` | Dr. Ali Er (veteriner) | Patiler Veteriner Polikliniği |
+| `vet5@vetmatch.test` | Dr. Merve Tan (veteriner) | Kernek Veteriner Kliniği |
+| `vet6@vetmatch.test` | Dr. Okan Uz (veteriner) | İnönü Pati Kliniği |
+| `vet7@vetmatch.test` | Dr. Seda Bal (veteriner) | Dilek Veteriner Polikliniği |
+| `vet8@vetmatch.test` | Dr. Emre Gül (veteriner) | Yeşilyurt Hayvan Sağlığı Merkezi |
+| `vet9@vetmatch.test` | Dr. Nil Ateş (veteriner) | Battalgazi Kedi Kliniği |
+| `vet10@vetmatch.test` | Dr. Umut Sarı (veteriner) | Turgut Özal Veteriner Kliniği |
+| `vet11@vetmatch.test` | Dr. İpek Ay (veteriner) | Paşaköşkü Veteriner Kliniği |
+| `vet12@vetmatch.test` | Dr. Tolga Kurt (veteriner) | Malatya Egzotik ve Kuş Kliniği |
+
+Sahte veride 4 klinik ve vet1–vet4 var; vet5–vet12 ve diğer 8 klinik sadece emülatör verisinde (`emulator-data/`).
 
 Veri `lib/data/fake/fake_seed.dart` dosyasında.
 
